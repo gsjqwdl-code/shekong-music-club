@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社恐音乐社团 · 在线体验版</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#E9EDF3;color:#1F2937;min-height:100vh;padding:0 0 60px}
+:root{
+  --navy:#1B2A47;--navy-deep:#14203A;--navy-light:#2E4370;--slate:#5A6B85;
+  --muted:#95A1B3;--line:#E4E9F0;--bg:#F4F6F9;--accent:#C8A45C;--danger:#C0392B;
+}
+.topbar{background:var(--navy);color:#fff;padding:22px 20px;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(20,32,58,.2)}
+.topbar-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.topbar h1{font-size:18px;font-weight:600;letter-spacing:1px}
+.topbar .sub{font-size:12px;color:rgba(255,255,255,.55);margin-top:5px}
+.topbar-actions{display:flex;gap:8px}
+.tbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#E7EBF2;
+  padding:7px 13px;border-radius:6px;font-size:12px;cursor:pointer;transition:.15s;font-family:inherit}
+.tbtn:hover{background:rgba(255,255,255,.18)}
+
+.hint{max-width:1240px;margin:16px auto 0;padding:0 20px;font-size:13px;color:var(--slate)}
+.hint b{color:var(--navy)}
+.hint code{background:#fff;padding:2px 6px;border-radius:4px;font-size:12px;color:var(--navy-light);
+  border:1px solid var(--line);font-family:Consolas,Monaco,monospace}
+
+.stage{max-width:1240px;margin:22px auto 0;padding:0 20px;display:flex;gap:30px;
+  justify-content:center;align-items:flex-start;flex-wrap:wrap}
+
+.col{display:flex;flex-direction:column;gap:16px;align-items:center}
+.col-cap{font-size:13px;font-weight:600;color:var(--slate);letter-spacing:.5px;display:flex;align-items:center;gap:7px}
+.col-cap .tag{font-size:11px;background:var(--navy);color:#fff;padding:2px 8px;border-radius:4px;font-weight:500}
+.col-cap .tag.band{background:var(--accent);color:#2A2008}
+
+.phone{width:344px;height:700px;background:var(--bg);border-radius:34px;overflow:hidden;
+  box-shadow:0 18px 50px rgba(20,32,58,.2);border:9px solid var(--navy-deep);
+  display:flex;flex-direction:column}
+.navbar{height:52px;background:var(--navy);color:#fff;display:flex;align-items:center;
+  justify-content:center;font-size:15px;font-weight:600;letter-spacing:1px;flex-shrink:0;position:relative}
+.navbar .back{position:absolute;left:14px;font-size:19px;opacity:.85;cursor:pointer;line-height:1}
+.navbar .r{position:absolute;right:14px;font-size:11px;opacity:.7;font-weight:400}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 14px}
+.body::-webkit-scrollbar{width:0}
+
+/* ---- 通用 ---- */
+.card{background:#fff;border-radius:10px;padding:15px;box-shadow:0 1px 6px rgba(27,42,71,.05);margin-bottom:12px}
+.card-title{font-size:14px;font-weight:600;color:var(--navy);letter-spacing:.3px}
+.btn{display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:600;
+  border:none;cursor:pointer;font-family:inherit;transition:.15s}
+.btn-lg{height:48px;font-size:15px;letter-spacing:1px}
+.btn-sm{height:29px;font-size:12px;padding:0 12px}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-deep)}
+.btn-primary:disabled{opacity:.42;cursor:not-allowed}
+.btn-ghost{background:#fff;color:var(--navy);border:1px solid #D4DBE6}
+.btn-ghost:hover{background:#F0F3F8}
+.btn-accent{background:var(--accent);color:#2A2008}
+.btn-accent:hover{filter:brightness(1.06)}
+.btn-accent:disabled{opacity:.42;cursor:not-allowed}
+.btn-danger{background:#fff;color:var(--danger);border:1px solid #EBD3CF}
+.btn-danger:hover{background:#FBF1F0}
+.badge{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:3px;
+  font-size:10.5px;font-weight:500;white-space:nowrap}
+.badge-waiting{background:#EDF1F7;color:var(--navy-light)}
+.badge-playing{background:#F6EDD9;color:#8A6D24}
+.badge-done{background:#EDF5EE;color:#3F7A4B}
+.badge-canceled{background:#F2F3F5;color:#98A2B3}
+.input{width:100%;height:42px;background:#F7F9FC;border:1px solid var(--line);border-radius:7px;
+  padding:0 11px;font-size:14px;color:#111827;font-family:inherit;outline:none;transition:.15s}
+.input:focus{border-color:var(--navy-light);background:#fff}
+.ph{color:#AFB9C7}
+.label{font-size:12.5px;color:#374151;font-weight:500;margin-bottom:6px;display:block}
+.req{color:var(--danger);margin-left:3px}
+.field{margin-top:13px}
+.err{font-size:11px;color:var(--danger);margin-top:5px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;flex-shrink:0}
+
+/* ---- 首页 ---- */
+.hero{background:var(--navy);border-radius:10px;padding:17px 15px 14px;margin-bottom:12px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start}
+.hero-name{font-size:19px;font-weight:700;color:#fff;letter-spacing:1px;display:block}
+.hero-sub{font-size:11px;color:rgba(255,255,255,.58);margin-top:5px;display:block}
+.hero-my{display:flex;align-items:center;height:27px;padding:0 9px;border-radius:5px;
+  background:rgba(255,255,255,.1);font-size:11.5px;color:#E7EBF2;cursor:pointer}
+.hero-my:hover{background:rgba(255,255,255,.18)}
+.hero-band{display:flex;align-items:center;height:43px;padding:0 11px;margin-top:13px;
+  border-radius:7px;background:rgba(255,255,255,.1);border:1px solid rgba(228,200,126,.35);cursor:pointer;transition:.15s}
+.hero-band:hover{background:rgba(228,200,126,.2)}
+.hero-band-ico{font-size:16px;color:#E4C87E;margin-right:9px;line-height:1}
+.hero-band-txt{flex:1;min-width:0}
+.hero-band-title{display:block;font-size:14px;font-weight:600;color:#fff;letter-spacing:.5px;line-height:1.2}
+.hero-band-sub{display:block;font-size:10px;color:rgba(255,255,255,.5);margin-top:3px;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hero-band-arrow{font-size:15px;color:rgba(228,200,126,.7);margin-left:6px;flex-shrink:0}
+.foot-band{display:flex;align-items:center;justify-content:center;height:41px;margin-top:10px;
+  border-radius:7px;background:#fff;border:1px solid #D4DBE6;cursor:pointer;transition:.15s}
+.foot-band:hover{background:#F0F3F8}
+.foot-band-ico{font-size:13px;color:#8A6D24;margin-right:6px}
+.foot-band-txt{font-size:12.5px;color:#5A6B85;font-weight:500}
+.hero-stat{display:flex;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.stat-cell{flex:1;display:flex;flex-direction:column}
+.stat-cell.play{flex:1.5;flex-direction:row;align-items:center;gap:6px}
+.stat-num{font-size:21px;font-weight:700;color:#fff;line-height:1}
+.stat-label{font-size:10px;color:rgba(255,255,255,.55);margin-top:5px}
+.stat-cell.play .stat-label{margin-top:0;color:rgba(255,255,255,.72);font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.stat-div{width:1px;height:22px;background:rgba(255,255,255,.12);margin:0 11px}
+.textarea{background:#F7F9FC;border:1px solid var(--line);border-radius:7px;padding:10px 11px;
+  font-size:13px;color:#111827;min-height:72px;line-height:1.6;width:100%;font-family:inherit;outline:none;resize:none}
+.textarea:focus{border-color:var(--navy-light);background:#fff}
+.submit-tip{display:block;text-align:center;font-size:10.5px;color:var(--muted);margin-top:9px}
+.footer{text-align:center;padding:16px 0 4px}
+.footer span{font-size:11px;color:#A7B1C0;cursor:pointer}
+.footer span:hover{color:var(--navy-light)}
+
+/* ---- 成功页 ---- */
+.ok-head{display:flex;flex-direction:column;align-items:center;padding:10px 0 20px}
+.ok-mark{width:46px;height:46px;border-radius:50%;background:var(--navy);display:flex;align-items:center;
+  justify-content:center;color:#fff;font-size:23px;margin-bottom:12px}
+.ok-title{font-size:19px;font-weight:700;color:var(--navy)}
+.ok-sub{font-size:12px;color:var(--muted);margin-top:7px;text-align:center}
+.ticket{background:var(--navy);border-radius:10px;padding:20px 15px 17px;display:flex;
+  flex-direction:column;align-items:center;margin-bottom:12px}
+.ticket-label{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:2px}
+.ticket-num-wrap{display:flex;align-items:baseline;margin-top:6px}
+.ticket-num{font-size:66px;font-weight:700;color:#fff;line-height:1}
+.ticket-unit{font-size:14px;color:rgba(255,255,255,.6);margin-left:6px}
+.ticket-meta{margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.12);width:100%;text-align:center}
+.ticket-ahead{font-size:13px;color:#E4C87E}
+.detail-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #F0F3F7}
+.detail-k{font-size:12.5px;color:var(--muted)}
+.detail-v{font-size:13.5px;color:#1F2937;text-align:right;font-weight:500;max-width:64%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr{height:1px;background:var(--line);margin:12px 0 3px}
+.detail-msg{margin-top:11px;background:#F7F9FC;border-radius:6px;padding:9px 10px}
+.detail-msg-label{font-size:10.5px;color:var(--muted);display:block;margin-bottom:4px}
+.detail-msg-text{font-size:12.5px;color:#374151;line-height:1.6}
+.score-card{display:flex;align-items:center;gap:10px}
+.flex-1{flex:1;min-width:0}
+.score-title{font-size:14px;font-weight:600;color:var(--navy);display:block}
+.score-sub{font-size:11px;color:var(--muted);display:block;margin-top:4px}
+.ops-sub{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.ops-link{font-size:12.5px;color:var(--navy-light);cursor:pointer}
+.ops-link:hover{text-decoration:underline}
+.ops-sep{font-size:11px;color:#C6CEDA}
+
+/* ---- 我的排队 ---- */
+.overview{background:var(--navy);border-radius:10px;padding:15px;display:flex;align-items:center;margin-bottom:16px}
+.ov-item{flex:1;display:flex;flex-direction:column}
+.ov-num{font-size:24px;font-weight:700;color:#fff;line-height:1}
+.ov-label{font-size:10.5px;color:rgba(255,255,255,.55);margin-top:6px}
+.ov-line{width:1px;height:26px;background:rgba(255,255,255,.12);margin:0 18px}
+.sec{margin-bottom:16px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+.sec-title{font-size:14px;font-weight:600;color:var(--navy);padding-left:7px;border-left:3px solid var(--navy);line-height:1.2}
+.sec-count{font-size:11px;color:var(--muted)}
+.empty{background:#fff;border:1px dashed #DCE3EC;border-radius:10px;padding:32px 18px;
+  display:flex;flex-direction:column;align-items:center}
+.empty-ico{font-size:25px;color:#C3CCDA}
+.empty-title{font-size:14px;color:var(--slate);font-weight:600;margin-top:11px}
+.empty-sub{font-size:11px;color:var(--muted);margin-top:6px;text-align:center}
+
+/* ---- 歌曲条目 ---- */
+.si{background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:9px}
+.si-head{display:flex;padding:12px 11px}
+.si-seq{width:29px;height:29px;border-radius:6px;background:var(--navy);color:#fff;display:flex;
+  align-items:center;justify-content:center;margin-right:10px;font-size:14px;font-weight:700;flex-shrink:0}
+.si-main{flex:1;min-width:0}
+.si-line1{display:flex;align-items:center}
+.si-song{font-size:14.5px;font-weight:600;color:var(--navy);flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.si-badge{margin-left:7px;flex-shrink:0}
+.si-artist{font-size:12px;color:var(--slate);margin-top:5px;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.si-msg{font-size:11.5px;color:#8B95A5;margin-top:5px;background:#F7F9FC;border-radius:4px;padding:5px 7px;display:block;line-height:1.5}
+.si-foot{display:flex;align-items:center;margin-top:7px;flex-wrap:wrap;gap:4px}
+.si-time{font-size:10.5px;color:var(--muted)}
+.si-eta{font-size:10.5px;color:var(--accent)}
+.si-action{display:flex;align-items:center;justify-content:center;height:37px;border-top:1px solid var(--line);
+  background:#FAFBFD;font-size:12.5px;color:var(--navy-light);cursor:pointer}
+.si-action:hover{background:#EEF2F7}
+
+/* ---- 管理端 ---- */
+.admin-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 3px}
+.admin-live{font-size:11px;color:var(--navy-light);font-weight:500}
+.admin-sync{font-size:10px;color:var(--muted)}
+.stage{background:linear-gradient(160deg,#22355C 0%,#14203A 100%);border-radius:11px;padding:17px 15px 15px;
+  margin-bottom:16px;box-shadow:0 4px 15px rgba(20,32,58,.22)}
+.stage-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:11px;
+  border-bottom:1px solid rgba(255,255,255,.12)}
+.stage-label{font-size:11px;color:#E4C87E;letter-spacing:2px;font-weight:500}
+.stage-timer{font-size:15px;color:rgba(255,255,255,.62);font-weight:600;font-variant-numeric:tabular-nums}
+.stage-head-right{display:flex;align-items:center}
+.stage-score{display:flex;align-items:center;height:26px;padding:0 9px;margin-right:9px;
+  border-radius:5px;background:rgba(228,200,126,.16);border:1px solid rgba(228,200,126,.45);cursor:pointer;transition:.15s}
+.stage-score:hover{background:rgba(228,200,126,.3)}
+.stage-score-ico{font-size:12px;color:#E4C87E;margin-right:5px}
+.stage-score-text{font-size:12px;color:#EFD9A4;font-weight:500}
+.stage-idle-ops{display:flex;justify-content:center;margin-top:14px}
+.stage-score-idle{margin-right:0;height:29px;padding:0 12px}
+.stage-song{display:block;font-size:26px;font-weight:700;color:#fff;line-height:1.24;margin-top:14px}
+.stage-artist{display:block;font-size:13.5px;color:rgba(255,255,255,.6);margin-top:6px}
+.stage-meta{display:flex;align-items:center;margin-top:14px;background:rgba(255,255,255,.07);border-radius:6px;padding:8px 10px}
+.stage-meta-k{font-size:11px;color:rgba(255,255,255,.5);margin-right:9px}
+.stage-meta-v{font-size:14px;color:#fff;font-weight:600}
+.stage-msg{margin-top:9px;border-left:2px solid #E4C87E;padding-left:9px}
+.stage-msg-label{font-size:10px;color:rgba(255,255,255,.42);display:block}
+.stage-msg-text{font-size:12.5px;color:rgba(255,255,255,.88);line-height:1.55;margin-top:3px}
+.stage-ops{display:flex;margin-top:17px}
+.stage-btn{flex:1;height:46px;font-size:15px}
+.stage-btn+.stage-btn{margin-left:9px}
+.stage-idle{text-align:center;padding:44px 15px 30px}
+.idle-title{display:block;font-size:20px;font-weight:600;color:#fff}
+.idle-sub{display:block;font-size:13px;color:rgba(255,255,255,.5);margin-top:7px}
+.queue-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:5px}
+.queue-title{font-size:14.5px;font-weight:600;color:var(--navy);padding-left:7px;border-left:3px solid var(--navy)}
+.queue-count{font-size:11px;color:var(--muted)}
+.queue-hint{font-size:10px;color:#A7B1C0;margin-bottom:9px;padding-left:10px;line-height:1.6}
+.qi{position:relative;display:flex;align-items:center;background:#fff;padding:11px 10px;
+  border-radius:8px;border:1px solid var(--line);margin-bottom:8px;overflow:hidden;transition:transform .2s ease}
+.qi-swipe{position:absolute;top:0;right:0;bottom:0;width:64px;background:var(--danger);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;z-index:1}
+.qi-front{position:relative;display:flex;align-items:center;width:100%;z-index:2}
+.qi-seq{width:34px;height:34px;border-radius:7px;background:var(--navy);color:#fff;display:flex;
+  align-items:center;justify-content:center;margin-right:9px;font-size:16px;font-weight:700;flex-shrink:0;cursor:pointer}
+.qi-main{flex:1;min-width:0}
+.qi-line1{display:flex;align-items:center}
+.qi-song{font-size:14px;font-weight:600;color:var(--navy);flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.qi-artist{display:block;font-size:11.5px;color:var(--slate);margin-top:4px}
+.qi-msg{display:block;font-size:11px;color:#8B95A5;margin-top:4px;line-height:1.45}
+.qi-time{display:block;font-size:10px;color:#B3BCC9;margin-top:4px}
+.qi-score{display:flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:46px;
+  border-radius:7px;background:#F2F5F9;margin-left:8px;flex-shrink:0;cursor:pointer}
+.qi-score:hover{background:#E4EAF2}
+.qi-score-ico{font-size:14px;color:var(--navy-light)}
+.qi-score-text{font-size:10px;color:var(--navy-light);margin-top:3px}
+.qi-ops{display:flex;align-items:center;margin-left:8px;flex-shrink:0}
+.qi-order{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:35px;height:47px;border-radius:7px;background:#FFF8E8;margin-right:5px;cursor:pointer}
+.qi-order:hover{background:#F6EDD9}
+.qi-order-text{font-size:10px;color:#8A6D24;margin-top:2px}
+.order-panel{background:#FBF9F3;border-top:1px solid #F0E4C8;padding:12px 11px 11px}
+.order-panel-title{display:block;font-size:12.5px;color:#8A6D24;margin-bottom:10px}
+.order-grid{display:flex;flex-wrap:wrap}
+.order-btn{width:48.4%;display:flex;align-items:center;justify-content:center;height:38px;
+  background:#fff;border:1px solid #EFE3C6;border-radius:6px;margin-bottom:6px;cursor:pointer}
+.order-btn:hover{background:#F6EDD9}
+.order-btn-off{opacity:.38}
+.order-ico{font-size:14px;color:#8A6D24;margin-right:5px}
+.order-txt{font-size:12.5px;color:#6B5A28}
+.order-jump{display:flex;align-items:center;margin-top:4px}
+.order-jump-label{font-size:12.5px;color:#8A6D24;margin-right:7px}
+.order-jump-input{flex:1;height:36px;background:#fff;border:1px solid #EFE3C6;border-radius:6px;
+  padding:0 10px;font-size:14px;color:#1F2937;text-align:center;font-family:inherit;outline:none}
+.order-jump-btn{display:flex;align-items:center;justify-content:center;height:36px;padding:0 16px;
+  margin-left:6px;background:#8A6D24;color:#fff;font-size:13px;border-radius:6px;cursor:pointer}
+.order-jump-btn:hover{opacity:.86}
+.order-panel-tip{display:block;font-size:11px;color:#A9956A;margin-top:7px}
+.done{margin-top:16px}
+.done-head{display:flex;align-items:center;justify-content:space-between;padding:7px 2px;cursor:pointer}
+.done-toggle{font-size:11.5px;color:var(--navy-light)}
+.done-list{background:#fff;border-radius:8px;padding:2px 11px}
+.di{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #F0F3F7}
+.di:last-child{border-bottom:none}
+.di-idx{font-size:11px;color:#C6CEDA;width:18px}
+.di-main{flex:1;min-width:0}
+.di-song{display:block;font-size:12.5px;color:#374151;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.di-artist{display:block;font-size:10.5px;color:#A7B1C0;margin-top:3px}
+.di-status{font-size:11px;margin-left:8px;flex-shrink:0}
+.di-ok{color:#3F7A4B}.di-cancel{color:#98A2B3}
+.tools{margin-top:18px;padding-top:13px;border-top:1px solid var(--line)}
+.tools-title{display:block;font-size:10.5px;color:#A7B1C0;margin-bottom:8px}
+.tools-row{display:flex}
+.tools-btn{flex:1;height:34px;font-size:12.5px}
+.tools-btn+.tools-btn{margin-left:9px}
+.queue-empty{background:#fff;border:1px dashed #DCE3EC;border-radius:8px;padding:40px 0;
+  display:flex;align-items:center;justify-content:center}
+.queue-empty-text{font-size:13px;color:#B3BCC9}
+
+/* ---- 口令门 ---- */
+.lock{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+.lock-card{width:100%;background:#fff;border-radius:13px;padding:30px 20px 20px;display:flex;
+  flex-direction:column;align-items:center;box-shadow:0 4px 20px rgba(27,42,71,.08)}
+.lock-ico{font-size:29px;color:var(--navy)}
+.lock-title{font-size:17px;font-weight:700;color:var(--navy);margin-top:11px}
+.lock-sub{font-size:11.5px;color:var(--muted);margin-top:6px;margin-bottom:14px}
+.lock-input{text-align:center;letter-spacing:4px;font-size:17px}
+.lock-btn{width:100%;margin-top:13px}
+.lock-hint{font-size:11px;color:#95A1B3;text-align:center;margin-bottom:12px;line-height:1.5}
+.lock-err{font-size:12px;color:#C0392B;text-align:center;margin-top:8px}
+.lock-tries{font-size:10.5px;color:#95A1B3;text-align:center;margin-top:5px}
+.passcode-bar{background:#fff;border:1px solid #E4C87E;border-radius:9px;padding:12px;margin-bottom:12px}
+.pb-row{display:flex;align-items:center;justify-content:space-between}
+.pb-left{display:flex;align-items:baseline}
+.pb-label{font-size:11px;color:#8A6D24;margin-right:9px}
+.pb-code{font-size:28px;font-weight:700;color:#1B2A47;line-height:1;letter-spacing:4px}
+.pb-ops{display:flex}
+.pb-btn{font-size:11px;color:#2E4370;background:#F2F5F9;padding:5px 10px;border-radius:4px;margin-left:6px;cursor:pointer}
+.pb-btn:hover{background:#E4EAF2}
+.pb-btn-fold{color:#98A2B3}
+.pb-tip{display:block;font-size:10px;color:#8B95A5;line-height:1.55;margin-top:9px;padding-top:8px;border-top:1px solid #F0F3F7}
+.pb-badge{display:inline-flex;align-items:center;height:17px;padding:0 7px;border-radius:3px;
+  background:#F6EDD9;color:#8A6D24;font-size:10px;font-weight:500;margin-right:9px}
+.pb-badge-m{background:#EDF1F7;color:#2E4370}
+.passcode-bar.pb-player{border-color:#E4E9F0;background:#FAFBFD}
+.admin-bar-right{display:flex;align-items:center}
+.admin-lock{font-size:10px;color:rgba(255,255,255,.45);margin-left:9px;padding:3px 7px;border-radius:4px;background:rgba(255,255,255,.08);cursor:pointer}
+
+/* ---- Toast ---- */
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);
+  background:rgba(20,32,58,.94);color:#fff;padding:11px 20px;border-radius:8px;font-size:13.5px;
+  z-index:999;opacity:0;pointer-events:none;transition:.25s;max-width:80%;text-align:center;line-height:1.5}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.badge-flash{animation:flash 1.4s ease}
+@keyframes flash{0%,100%{background:#fff}30%{background:#FFF6DD}}
+</style>
+</head>
+<body>
+<style>
+/* ★ 2026-11-18 过期存档横幅 —— 这份文件是 v2 时期的静态设计稿，
+   配色/文案/入口都与现在的 v3 小程序不一致。
+   本文件不进小程序包（project.config.json 已按 suffix:.html 排除），
+   仅作历史存档。现状请以微信开发者工具里的真实小程序为准。 */
+.stale-banner{
+  margin:0;padding:14px 20px;background:#FAE5DE;color:#B03B21;
+  border-bottom:2px solid #C7401F;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+.stale-banner b{font-weight:700}
+.stale-banner a{color:#B03B21}
+</style>
+<div class="stale-banner">
+  <b>⚠ 过期存档稿</b> —— 这是 2026-11 之前的设计快照，配色与文案均已过时（本文档不进小程序包）。<br>
+  现状请以微信开发者工具中的真实小程序为准；v3 的设计规范见项目根目录 <code>README.md</code>。
+</div>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div>
+      <h1>社恐音乐社团 · 在线体验版</h1>
+      <div class="sub">乐队现场扫码点歌 · 排队上台 · 逻辑与小程序完全一致</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="tbtn" onclick="App.resetAll()">重置演示数据</button>
+      <button class="tbtn" onclick="App.mockSubmit()">模拟一位观众点歌</button>
+    </div>
+  </div>
+</div>
+
+<div class="hint">
+  <b>左右两台手机是联动演示</b>：左边观众点歌，右边乐队看板会立刻出现；
+  右边点「下一首」，左边的排队序号和等待人数会同步变化。
+  乐队端管理口令为 <code>8888</code>。
+</div>
+
+<div class="stage">
+  <!-- ============ 观众端 ============ -->
+  <div class="col">
+    <div class="phone">
+      <div class="navbar" id="audBar">
+        <span id="audTitle">社恐音乐社团</span>
+      </div>
+      <div class="body" id="audBody"></div>
+    </div>
+    <div class="col-cap"><span class="tag">观众端</span><span id="audCap">① 点歌表单（首页）</span></div>
+  </div>
+
+  <!-- ============ 乐队端 ============ -->
+  <div class="col">
+    <div class="phone">
+      <div class="navbar"><span id="bandTitle">麦序管理</span></div>
+      <div class="body" id="bandBody"></div>
+    </div>
+    <div class="col-cap"><span class="tag band">乐队端</span><span id="bandCap">④ 麦序管理看板</span></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================================================================
+ * 数据层 —— 与小程序 utils/store.js 逻辑完全一致
+ * ================================================================== */
+const LS='smyjt_queue_v1', LS_MINE='smyjt_mine_v1';
+
+function seed(){
+  const now=Date.now(), base=now-8*60000;
+  const mk=(song,artist,nickname,message,off,status)=>({
+    id:'seed_'+Math.random().toString(36).slice(2,9),
+    song,artist,nickname,message,status,
+    createdAt:base+off*60000,
+    startedAt:status==='playing'?now-120000:0,
+    finishedAt:status==='done'?now-300000:0
+  });
+  return{
+    seq:6,
+    current:mk('海阔天空','Beyond','阿强','想听现场版的吉他 Solo！',1,'playing'),
+    waiting:[
+      mk('突然的自我','伍佰','小美','',2,'waiting'),
+      mk('晴天','周杰伦','大鹏','麻烦 drummer 打个伴奏',4,'waiting'),
+      mk('光辉岁月','Beyond','阿强','',6,'waiting'),
+      mk('平凡之路','朴树','林同学','',7,'waiting')
+    ],
+    history:[Object.assign(mk('晴天','周杰伦','老王','谢谢乐队！',-6,'done'),
+      {id:'seed_done_1',startedAt:now-840000,finishedAt:now-540000})]
+  };
+}
+
+function read(){
+  let d=null;
+  try{ d=JSON.parse(localStorage.getItem(LS)); }catch(e){}
+  if(!d||!Array.isArray(d.waiting)){ d=seed(); localStorage.setItem(LS,JSON.stringify(d)); }
+  return d;
+}
+function write(d){ localStorage.setItem(LS,JSON.stringify(d)); return decorate(d); }
+
+function decorate(d){
+  const waiting=d.waiting.map((it,i)=>Object.assign({},it,{position:i+1,ahead:i,etaMinutes:i*4}));
+  return{
+    current:d.current?Object.assign({},d.current,{position:0,ahead:0,etaMinutes:0}):null,
+    waiting,history:d.history.slice(0,30),total:d.seq
+  };
+}
+
+const Store={
+  list(){return decorate(read());},
+  submit({song,artist,nickname,message}){
+    const d=read();
+    const item={id:'q_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      song,artist,nickname,message:message||'',status:'waiting',createdAt:Date.now(),startedAt:0,finishedAt:0};
+    d.seq++;d.waiting.push(item);write(d);
+    return{id:item.id,seq:d.seq,position:d.waiting.length,ahead:Math.max(0,d.waiting.length-1)};
+  },
+  advance(){
+    const d=read();
+    if(!d.waiting.length)return decorate(d);
+    if(d.current){d.current.status='done';d.current.finishedAt=Date.now();d.history.unshift(d.current);d.current=null;}
+    const next=d.waiting.shift();next.status='playing';next.startedAt=Date.now();d.current=next;
+    return write(d);
+  },
+  finish(){
+    const d=read();
+    if(!d.current)return decorate(d);
+    d.current.status='done';d.current.finishedAt=Date.now();d.history.unshift(d.current);d.current=null;
+    return write(d);
+  },
+  toggleOrder(id){
+    if(!S.bandOwner){toast('只有主控机能调整麦序');return;}
+    S.orderId=S.orderId===id?'':id;S.jumpValue='';renderBand();
+  },
+  jumpInput(e){S.jumpValue=String(e.target.value).replace(/\D/g,'').slice(0,2);},
+  move(id,action){
+    if(!S.bandOwner){toast('只有主控机能调整麦序');return;}
+    const r=Store.reorder(id,action);
+    if(!r.ok){toast(r.message);return;}
+    if(r.unchanged){toast('已经在该位置');return;}
+    const tip={top:'已置顶',up:'已上移',down:'已下移',bottom:'已移到底'};
+    toast(tip[action]||'已调整');
+    S.orderId='';S.jumpValue='';render();
+  },
+  moveTo(id){
+    if(!S.bandOwner){toast('只有主控机能调整麦序');return;}
+    const to=Number(S.jumpValue);
+    if(!to){toast('请输入目标位置');return;}
+    const total=Store.list().waiting.length;
+    if(to<1||to>total){toast('请输入 1 - '+total+' 之间的数字');return;}
+    const r=Store.reorder(id,'to',to);
+    if(!r.ok){toast(r.message);return;}
+    if(r.unchanged){toast('已经在该位置');return;}
+    toast('已移到第 '+to+' 位');
+    S.orderId='';S.jumpValue='';render();
+  },
+  cancel(id){
+    const d=read();
+    if(d.current&&d.current.id===id)return{ok:false,message:'正在演唱中，无法取消'};
+    const i=d.waiting.findIndex(w=>w.id===id);
+    if(i>-1){d.waiting[i].status='canceled';d.waiting[i].finishedAt=Date.now();
+      d.history.unshift(d.waiting.splice(i,1)[0]);return{ok:true,list:write(d)};}
+    return{ok:false,message:'未找到该记录'};
+  },
+  reset(){return write(seed());}
+};
+
+/* ==================================================================
+ * 工具
+ * ================================================================== */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function pad(n){return n<10?'0'+n:''+n;}
+function clock(ts){if(!ts)return'';const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes());}
+function datetime(ts){if(!ts)return'';const d=new Date(ts);
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
+function dur(s,e){const x=Math.max(0,Math.floor(((e||Date.now())-s)/1000));return pad(Math.floor(x/60))+':'+pad(x%60);}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2200);}
+function mine(){try{return JSON.parse(localStorage.getItem(LS_MINE))||[];}catch(e){return[];}}
+function addMine(id){const l=mine();if(!l.includes(id)){l.push(id);localStorage.setItem(LS_MINE,JSON.stringify(l));}}
+
+/* 有谱么跳转 —— 网页版直接给可点链接 */
+function openYoupuyue(item){
+  const kw=encodeURIComponent([item.song,item.artist].filter(Boolean).join(' '));
+  const url='https://yopu.co/search?keyword='+kw;
+  toast('已生成有谱么链接：'+url);
+  window.open(url,'_blank','noopener');
+}
+
+/* ==================================================================
+ * 渲染
+ * ================================================================== */
+const S={
+  audPage:'index',          // index | success | myqueue
+  successId:'',
+  form:{song:'',artist:'',nickname:'',message:''},
+  errors:{},
+  submitting:false,
+  bandAuthed:false,
+  bandPass:'',
+  bandCode:'',      // 本场口令（主控手机生成）
+  bandOwner:false,  // 本机是否主控机
+  showCode:false,
+  triesLeft:5,
+  authErr:'',
+  orderId:'',      // 排序面板展开的条目
+  jumpValue:'',    // 跳转位置输入
+  showHistory:false,
+  lastSync:'',
+  elapsed:'00:00'
+};
+
+function render(){
+  renderAudience();
+  renderBand();
+}
+
+function setBar(title,back,right){
+  document.getElementById('audTitle').textContent=title;
+  const bar=document.getElementById('audBar');
+  let b=bar.querySelector('.back'), r=bar.querySelector('.r');
+  if(!b){b=document.createElement('span');b.className='back';bar.insertBefore(b,bar.firstChild);}
+  if(!r){r=document.createElement('span');r.className='r';bar.appendChild(r);}
+  b.innerHTML=back||'';b.style.display=back?'block':'none';
+  r.textContent=right||'';
+}
+
+/* ---------------- 观众端 ---------------- */
+
+function renderAudience(){
+  const el=document.getElementById('audBody');
+  const caps={index:'① 点歌表单（首页）',success:'② 提交成功',myqueue:'③ 我的排队状态'};
+  document.getElementById('audCap').textContent=caps[S.audPage];
+  const d=Store.list();
+
+  if(S.audPage==='index'){
+    setBar('社恐音乐社团','','');
+    const playing=d.current?d.current.song:null;
+    el.innerHTML=`
+      <div class="hero">
+        <div class="hero-top">
+          <div><span class="hero-name">社恐音乐社团</span>
+          <span class="hero-sub">扫码点歌 · 排队上台 · 一起唱</span></div>
+          <div class="hero-my" onclick="App.go('myqueue')">我的 ›</div>
+        </div>
+        <div class="hero-band" onclick="App.goBand()">
+          <span class="hero-band-ico">♬</span>
+          <span class="hero-band-txt">
+            <span class="hero-band-title">我是乐手</span>
+            <span class="hero-band-sub">进入麦序看板 · 叫号与管理队列</span>
+          </span>
+          <span class="hero-band-arrow">›</span>
+        </div>
+        <div class="hero-stat">
+          <div class="stat-cell"><span class="stat-num">${d.waiting.length}</span><span class="stat-label">组等待</span></div>
+          <div class="stat-div"></div>
+          <div class="stat-cell"><span class="stat-num">~${d.waiting.length*4}</span><span class="stat-label">分钟开唱</span></div>
+          <div class="stat-div"></div>
+          <div class="stat-cell play"><span class="dot"></span>
+            <span class="stat-label">${playing?'正在唱 '+esc(playing):'暂无人在唱'}</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <span class="card-title">填好这张单，你就上麦了</span>
+        <div class="field">
+          <span class="label">歌曲名称<span class="req">*</span></span>
+          <input class="input ph" placeholder="例：海阔天空" maxlength="30"
+            value="${esc(S.form.song)}" oninput="App.input(event,'song')" onblur="App.blur(event,'song')">
+          ${S.errors.song?`<div class="err">${S.errors.song}</div>`:''}
+        </div>
+        <div class="field">
+          <span class="label">原唱<span class="req">*</span></span>
+          <input class="input ph" placeholder="例：Beyond" maxlength="30"
+            value="${esc(S.form.artist)}" oninput="App.input(event,'artist')" onblur="App.blur(event,'artist')">
+          ${S.errors.artist?`<div class="err">${S.errors.artist}</div>`:''}
+        </div>
+        <div class="field">
+          <span class="label">演唱者<span class="req">*</span></span>
+          <input class="input ph" placeholder="你的名字或乐队名，例：台下的老王" maxlength="16"
+            value="${esc(S.form.nickname)}" oninput="App.input(event,'nickname')" onblur="App.blur(event,'nickname')">
+          ${S.errors.nickname?`<div class="err">${S.errors.nickname}</div>`:''}
+        </div>
+        <div class="field">
+          <span class="label">留言备注（选填）</span>
+          <textarea class="textarea ph" placeholder="想对乐队说的话，比如「想加一段合唱」" maxlength="50"
+            oninput="App.input(event,'message')">${esc(S.form.message)}</textarea>
+          ${S.errors.message?`<div class="err">${S.errors.message}</div>`:''}
+        </div>
+        <div style="margin-top:20px">
+          <button class="btn btn-primary btn-lg" style="width:100%"
+            ${S.submitting?'disabled':''} onclick="App.submit()">${S.submitting?'提交中…':'提交点歌'}</button>
+          <span class="submit-tip">提交后可在「我的」查看排队位置</span>
+        </div>
+      </div>
+      <div class="footer"><span onclick="App.goBand()">乐手 / 工作人员入口（备用）</span></div>`;
+    el.scrollTop=el.scrollHeight;
+    return;
+  }
+
+  if(S.audPage==='success'){
+    const all=(d.current?[d.current]:[]).concat(d.waiting,d.history);
+    const it=all.find(x=>x.id===S.successId);
+    if(!it){S.audPage='index';return renderAudience();}
+    setBar('‹ 点歌成功','1','点歌成功');
+    document.querySelector('#audBar .back').onclick=()=>App.go('index');
+    const badge=it.status==='waiting'?'badge-waiting':it.status==='playing'?'badge-playing':
+      it.status==='done'?'badge-done':'badge-canceled';
+    el.innerHTML=`
+      <div class="ok-head">
+        <div class="ok-mark">✓</div>
+        <span class="ok-title">您已成功点歌</span>
+        <span class="ok-sub">请留意现场叫号，轮到您时请上台演唱</span>
+      </div>
+      <div class="ticket">
+        <span class="ticket-label">您的排队序号</span>
+        <div class="ticket-num-wrap"><span class="ticket-num">${it.position}</span><span class="ticket-unit">位</span></div>
+        <div class="ticket-meta"><span class="ticket-ahead">${
+          it.status==='waiting'?'前方还有 '+it.ahead+' 组等待':
+          it.status==='playing'?'轮到您了，请上台':'本轮已完成'}</span></div>
+      </div>
+      <div class="card">
+        <span class="card-title">点歌详情</span>
+        <div class="hr"></div>
+        <div class="detail-row"><span class="detail-k">歌曲</span><span class="detail-v">${esc(it.song)}</span></div>
+        <div class="detail-row"><span class="detail-k">原唱</span><span class="detail-v">${esc(it.artist)}</span></div>
+        <div class="detail-row"><span class="detail-k">点歌人</span><span class="detail-v">${esc(it.nickname)}</span></div>
+        <div class="detail-row"><span class="detail-k">提交时间</span><span class="detail-v">${datetime(it.createdAt)}</span></div>
+        ${it.message?`<div class="detail-msg"><span class="detail-msg-label">留言</span>
+          <span class="detail-msg-text">${esc(it.message)}</span></div>`:''}
+      </div>
+      <div class="card score-card">
+        <div class="flex-1"><span class="score-title">想先练一下？</span>
+          <span class="score-sub">跳转「有谱么」查看 ${esc(it.song)} 的乐谱</span></div>
+        <button class="btn btn-ghost btn-sm" onclick="App.openScore(${JSON.stringify(it).replace(/"/g,'&quot;')})">查看谱子</button>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn btn-primary btn-lg" style="width:100%" onclick="App.go('myqueue')">查看我的排队状态</button>
+        <div class="ops-sub">
+          <span class="ops-link" onclick="App.go('index')">再点一首</span>
+          <span class="ops-sep">·</span>
+          <span class="ops-link" onclick="App.openScore(${JSON.stringify(it).replace(/"/g,'&quot;')})">复制谱子链接</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // myqueue
+  setBar('‹ 我的排队','1','我的排队');
+  document.querySelector('#audBar .back').onclick=()=>App.go('index');
+  const ids=mine();
+  const hit=x=>ids.includes(x.id);
+  const active=(d.current&&hit(d.current)?[d.current]:[]).concat(d.waiting.filter(hit));
+  const history=d.history.filter(hit);
+  const item=(it,i)=>{
+    const seq=it.status==='waiting'?it.position:it.status==='playing'?'●':
+      it.status==='done'?'✓':'×';
+    const seqBg=it.status==='done'?'#3F7A4B':it.status==='canceled'?'#C3CAD6':'var(--navy)';
+    const label=it.status==='waiting'?'等待中':it.status==='playing'?'正在演唱':
+      it.status==='done'?'已演唱':'已取消';
+    return `<div class="si">
+      <div class="si-head">
+        <div class="si-seq" style="background:${seqBg};font-size:${it.status==='waiting'?'14px':'12px'}">${seq}</div>
+        <div class="si-main">
+          <div class="si-line1"><span class="si-song">${esc(it.song)}</span>
+            <span class="badge badge-${it.status} si-badge">${label}</span></div>
+          <span class="si-artist">${esc(it.artist)} · ${esc(it.nickname)}</span>
+          ${it.message?`<span class="si-msg">「${esc(it.message)}」</span>`:''}
+          <div class="si-foot"><span class="si-time">${clock(it.createdAt)} 提交</span>
+            ${it.status==='waiting'?`<span class="si-eta">· 前方 ${it.ahead} 组 · 约 ${it.etaMinutes} 分钟</span>`:''}</div>
+        </div>
+      </div>
+      <div class="si-action" onclick="App.openScore(${JSON.stringify(it).replace(/"/g,'&quot;')})">♫ 查看谱子</div>
+    </div>`;
+  };
+  el.innerHTML=`
+    <div class="overview">
+      <div class="ov-item"><span class="ov-num">${d.waiting.length}</span><span class="ov-label">全队等待</span></div>
+      <div class="ov-line"></div>
+      <div class="ov-item"><span class="ov-num">~${d.waiting.length*4}</span><span class="ov-label">分钟开唱</span></div>
+    </div>
+    <div class="sec">
+      <div class="sec-head"><span class="sec-title">等待中</span>
+        <span class="sec-count">${active.length?active.length+' 条':''}</span></div>
+      ${active.length?active.map(item).join(''):`
+        <div class="empty"><span class="empty-ico">♫</span>
+          <span class="empty-title">你还没有点歌</span>
+          <span class="empty-sub">扫台前二维码，或直接点下方按钮提交</span></div>`}
+    </div>
+    ${history.length?`<div class="sec">
+      <div class="sec-head"><span class="sec-title">历史记录</span><span class="sec-count">${history.length} 条</span></div>
+      ${history.map(item).join('')}</div>`:''}
+    <button class="btn btn-primary btn-lg" style="width:100%;margin-top:4px" onclick="App.go('index')">再点一首</button>
+    <div class="foot-band" onclick="App.goBand()">
+      <span class="foot-band-ico">♬</span><span class="foot-band-txt">我是乐手 · 进入麦序看板</span>
+    </div>`;
+}
+
+/* ---------------- 乐队端 ---------------- */
+
+function renderBand(){
+  const el=document.getElementById('bandBody');
+  const d=Store.list();
+  document.getElementById('bandTitle').textContent='麦序管理';
+  S.lastSync=clock(Date.now());
+  S.elapsed=d.current?dur(d.current.startedAt):'00:00';
+
+  if(!S.bandAuthed){
+    document.getElementById('bandCap').textContent='⑤ 口令门（默认 8888）';
+    el.innerHTML=`
+      <div class="lock">
+        <div class="lock-card">
+          <span class="lock-ico">♬</span>
+          <span class="lock-title">乐队 / 工作人员</span>
+          <span class="lock-sub">首次使用请设置本场口令</span>
+          <span class="lock-hint">之后其他乐手输入它即可进入</span>
+          <input class="input lock-input ph" placeholder="请输入 4 位数字" value="${esc(S.bandPass)}"
+            oninput="App.bandInput(event)" onkeydown="if(event.key==='Enter')App.unlock()">
+          <div class="lock-err" id="lockErr">${esc(S.authErr)}</div>
+          <div class="lock-tries" id="lockTries"></div>
+          <button class="btn btn-primary btn-lg lock-btn" onclick="App.unlock()">进入看板</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('bandCap').textContent='④ 麦序管理看板';
+  const cur=d.current?`
+    <div class="stage">
+      <div class="stage-head"><span class="stage-label">当前正在演唱</span>
+        <span class="stage-head-right">
+          <span class="stage-score" onclick="App.openScore(${JSON.stringify(d.current).replace(/"/g,'&quot;')})">
+            <span class="stage-score-ico">♫</span><span class="stage-score-text">查看谱子</span></span>
+          <span class="stage-timer">${S.elapsed}</span></span></div>
+      <span class="stage-song">${esc(d.current.song)}</span>
+      <span class="stage-artist">${esc(d.current.artist)}</span>
+      <div class="stage-meta"><span class="stage-meta-k">演唱者</span>
+        <span class="stage-meta-v">${esc(d.current.nickname)}</span></div>
+      ${d.current.message?`<div class="stage-msg"><span class="stage-msg-label">留言</span>
+        <span class="stage-msg-text">${esc(d.current.message)}</span></div>`:''}
+      <div class="stage-ops">
+        <button class="btn btn-ghost stage-btn" onclick="App.finish()">完成演唱</button>
+        <button class="btn btn-accent stage-btn" ${d.waiting.length?'':'disabled'} onclick="App.advance()">下一首</button>
+      </div>
+    </div>`
+  :`<div class="stage stage-idle">
+      <span class="idle-title">暂无人演唱</span>
+      <span class="idle-sub">${d.waiting.length?'队列里有 '+d.waiting.length+' 组，点「下一首」开始':'等待第一位观众点歌…'}</span>
+      ${d.waiting.length?`<span class="stage-idle-ops">
+        <span class="stage-score stage-score-idle" onclick="App.openScore(${JSON.stringify(d.waiting[0]).replace(/"/g,'&quot;')})">
+          <span class="stage-score-ico">♫</span><span class="stage-score-text">预读队首《${esc(d.waiting[0].song)}》</span></span></span>`:''}
+      <button class="btn btn-accent stage-btn" style="width:100%;margin-top:16px"
+        ${d.waiting.length?'':'disabled'} onclick="App.advance()">下一首</button>
+    </div>`;
+
+  el.innerHTML=`
+    <div class="admin-bar">
+      <span class="admin-live"><span class="dot"></span> 实时同步</span>
+      <span class="admin-bar-right">
+        <span class="admin-sync">更新于 ${S.lastSync}</span>
+        <span class="admin-lock" onclick="App.lock()">退出</span>
+      </span>
+    </div>
+    <div class="passcode-bar" id="pcBar">${
+      S.showCode?(S.bandOwner?`<div class="pb-row">
+        <span class="pb-left">
+          <span class="pb-badge">主控机</span>
+          <span class="pb-label">本场口令</span>
+          <span class="pb-code" id="pbCode">${S.bandCode}</span>
+        </span>
+        <span class="pb-ops">
+          <span class="pb-btn" onclick="App.copyCode()">复制</span>
+          <span class="pb-btn" onclick="App.rotateCode()">更换</span>
+        </span>
+      </div>
+      <span class="pb-tip">把 ${S.bandCode} 告诉其他乐手，他们输入即可进入看板。换场时点「更换」生成新口令。</span>`
+      :`<div class="pb-row">
+        <span class="pb-left">
+          <span class="pb-badge pb-badge-m">乐手</span>
+          <span class="pb-label">口令由主控机掌握</span>
+        </span>
+      </div>
+      <span class="pb-tip">向主控乐手询问本场口令即可。「更换」只有主控机能操作。</span>`):''}</div>
+    ${cur}
+    <div class="queue">
+      <div class="queue-head"><span class="queue-title">排队队列</span>
+        <span class="queue-count">${d.waiting.length?d.waiting.length+' 组等待':'队列已空'}</span></div>
+      <div class="queue-hint">${S.bandOwner?'点「排序」可调整位置 · 长按序号复制叫号 · 左滑取消':'长按序号复制叫号 · 左滑条目可取消'}</div>
+      ${d.waiting.map(it=>`
+        <div class="qi" id="qi_${it.id}">
+          <div class="qi-swipe" onclick="App.cancel('${it.id}','${esc(it.song).replace(/'/g,"")}')">取消</div>
+          <div class="qi-front">
+            <div class="qi-seq" onmousedown="App.dragStart(event,'${it.id}')"
+              title="长按复制叫号">${it.position}</div>
+            <div class="qi-main">
+              <div class="qi-line1"><span class="qi-song">${esc(it.song)}</span>
+                <span class="badge badge-waiting">等待 ${it.etaMinutes} 分钟</span></div>
+              <span class="qi-artist">${esc(it.artist)} · ${esc(it.nickname)}</span>
+              ${it.message?`<span class="qi-msg">「${esc(it.message)}」</span>`:''}
+              <span class="qi-time">${clock(it.createdAt)} 提交</span>
+            </div>
+            <div class="qi-ops">
+              ${S.bandOwner?`<div class="qi-order" onclick="App.toggleOrder('${it.id}')">
+                <span class="qi-order-text">排序</span></div>`:''}
+              <div class="qi-score" onclick="App.openScore(${JSON.stringify(it).replace(/"/g,'&quot;')})">
+                <span class="qi-score-ico">♫</span><span class="qi-score-text">谱子</span></div>
+            </div>
+          </div>
+        </div>
+        ${S.orderId===it.id?`<div class="order-panel">
+          <span class="order-panel-title">调整《${esc(it.song)}》的位置</span>
+          <div class="order-grid">
+            <div class="order-btn ${it.position===1?'order-btn-off':''}" onclick="App.move('${it.id}','top')"><span class="order-ico">⇈</span><span class="order-txt">置顶</span></div>
+            <div class="order-btn ${it.position===1?'order-btn-off':''}" onclick="App.move('${it.id}','up')"><span class="order-ico">↑</span><span class="order-txt">上移一位</span></div>
+            <div class="order-btn ${it.position===d.waiting.length?'order-btn-off':''}" onclick="App.move('${it.id}','down')"><span class="order-ico">↓</span><span class="order-txt">下移一位</span></div>
+            <div class="order-btn ${it.position===d.waiting.length?'order-btn-off':''}" onclick="App.move('${it.id}','bottom')"><span class="order-ico">⇊</span><span class="order-txt">移到底</span></div>
+          </div>
+          <div class="order-jump">
+            <span class="order-jump-label">跳到第</span>
+            <input class="order-jump-input" type="number" placeholder="位"
+              value="${esc(S.jumpValue)}" oninput="App.jumpInput(event)">
+            <div class="order-jump-btn" onclick="App.moveTo('${it.id}')">移动</div>
+          </div>
+          <span class="order-panel-tip">当前第 ${it.position} 位，共 ${d.waiting.length} 位</span>
+        </div>`:''}`).join('')}
+      ${!d.waiting.length?`<div class="queue-empty"><span class="queue-empty-text">还没有人排队</span></div>`:''}
+    </div>
+    ${d.history.length?`
+      <div class="done">
+        <div class="done-head" onclick="App.toggleHistory()">
+          <span class="done-title">已完成 ${d.history.length}</span>
+          <span class="done-toggle">${S.showHistory?'收起 ▲':'展开 ▼'}</span></div>
+        ${S.showHistory?`<div class="done-list">${d.history.slice(0,10).map((it,i)=>`
+          <div class="di"><span class="di-idx">${i+1}</span>
+            <div class="di-main"><span class="di-song">${esc(it.song)}</span>
+              <span class="di-artist">${esc(it.artist)} · ${esc(it.nickname)}</span></div>
+            <span class="di-status ${it.status==='done'?'di-ok':'di-cancel'}">${it.status==='done'?'已演唱':'已取消'}</span>
+          </div>`).join('')}</div>`:''}
+      </div>`:''}
+    <div class="tools">
+      <span class="tools-title">演示工具</span>
+      <div class="tools-row">
+        <button class="btn btn-ghost tools-btn" onclick="App.mockSubmit()">模拟观众点歌</button>
+        <button class="btn btn-danger tools-btn" onclick="App.resetAll()">重置数据</button>
+      </div>
+      <div class="tools-row" style="margin-top:7px">
+        <button class="btn btn-ghost tools-btn" onclick="App.switchRole()">切换为${S.bandOwner?'乐手':'主控机'}</button>
+        <button class="btn btn-ghost tools-btn" onclick="App.lock()">退出乐手端</button>
+      </div>
+    </div>`;
+}
+
+/* ==================================================================
+ * 交互
+ * ================================================================== */
+const App={
+  go(p){S.audPage=p;render();},
+  goBand(){
+    if(S.bandAuthed){renderBand();toast('已进入乐队端');}
+    else{toast('请输入管理口令 8888');}
+    document.querySelector('.phone:last-child .body').scrollTop=0;
+    renderBand();
+  },
+
+  input(e,f){S.form[f]=e.target.value;if(S.errors[f]){delete S.errors[f];
+    const t=e.target.closest('.field').querySelector('.err');if(t)t.remove();}},
+
+  blur(e,f){
+    const label={song:'歌曲名称',artist:'歌手名',nickname:'昵称'}[f];
+    if(label&&!e.target.value.trim()){
+      S.errors[f]='请填写'+label;
+      const field=e.target.closest('.field');
+      let err=field.querySelector('.err');
+      if(!err){err=document.createElement('div');err.className='err';field.appendChild(err);}
+      err.textContent='请填写'+label;
+    }
+  },
+
+  submit(){
+    if(S.submitting)return;
+    S.errors={};
+    const v=S.form;
+    if(!v.song.trim())S.errors.song='请填写歌曲名称';
+    if(!v.artist.trim())S.errors.artist='请填写原唱';
+    if(!v.nickname.trim())S.errors.nickname='请填写演唱者';
+    if(Object.keys(S.errors).length){render();toast('请完善必填项');return;}
+
+    S.submitting=true;
+    setTimeout(()=>{
+      const r=Store.submit({song:v.song.trim(),artist:v.artist.trim(),nickname:v.nickname.trim(),message:v.message.trim()});
+      addMine(r.id);
+      S.form={song:'',artist:'',nickname:'',message:''};
+      S.errors={};S.submitting=false;S.successId=r.id;S.audPage='success';
+      render();
+      toast('提交成功，你是第 '+r.position+' 位');
+    },280);
+  },
+
+  openScore(it){openYoupuyue(it);},
+
+  /* --- 乐队端 --- */
+  bandInput(e){S.bandPass=String(e.target.value).replace(/\D/g,'').slice(0,4);S.authErr='';},
+  unlock(){
+    // 主控手机首次进入时自动生成本场口令
+    // 首次使用：用户输入的数字即为本场口令，本机成为主控
+    if(!S.bandCode||!S.bandAuthed){
+      S.bandCode=S.bandPass.trim();
+      S.bandAuthed=true;S.bandPass='';S.showCode=true;S.triesLeft=5;S.authErr='';
+      S.bandOwner=true;   // 本机持有口令源头 → 主控机
+      renderBand();
+      toast('本场口令已设置：'+S.bandCode);
+      return;
+    }
+    if(S.bandPass.trim()===S.bandCode){
+      S.bandAuthed=true;S.bandPass='';S.showCode=true;S.triesLeft=5;S.authErr='';
+      S.bandOwner=true;
+      renderBand();
+      if(!S.bandTimer)S.bandTimer=setInterval(()=>{if(S.bandAuthed)renderBand();},1000);
+      toast('已进入麦序看板');
+    }else{
+      S.bandPass='';S.triesLeft--;
+      S.authErr=S.triesLeft>0?'口令不正确，还可尝试 '+S.triesLeft+' 次':'尝试次数过多，请刷新页面';
+      renderBand();
+    }
+  },
+  copyCode(){
+    const b=document.getElementById('pbCode');
+    if(!b){toast('口令只有主控机能查看');return;}
+    const t=b.textContent;
+    navigator.clipboard&&navigator.clipboard.writeText('本场麦序看板口令：'+t);
+    toast('已复制口令：'+t);
+  },
+  rotateCode(){
+    if(!S.bandOwner){toast('只有主控机能更换口令');return;}
+    let c='';for(let i=0;i<4;i++)c+=Math.floor(Math.random()*10);
+    S.bandCode=/^0+$/.test(c)?'1024':c;
+    renderBand();toast('新口令 '+S.bandCode);
+  },
+  switchRole(){
+    S.bandOwner=!S.bandOwner;
+    if(S.bandOwner){let c='';for(let i=0;i<4;i++)c+=Math.floor(Math.random()*10);
+      S.bandCode=/^0+$/.test(c)?'1024':c;toast('已切换为主控机，本场口令 '+S.bandCode);}
+    else toast('已切换为乐手，看不到口令');
+    renderBand();
+  },
+  lock(){
+    S.bandAuthed=false;S.bandCode='';S.bandPass='';S.showCode=false;S.triesLeft=5;S.authErr='';S.bandOwner=false;
+    renderBand();toast('已退出乐手端');
+  },
+  finish(){Store.finish();render();toast('已完成，辛苦了');},
+  advance(){
+    const d=Store.list();
+    if(!d.waiting.length){toast('队列已空');return;}
+    const r=Store.advance();render();toast('现在演唱：'+r.current.song);
+    flash(d.waiting[0].id);
+  },
+  cancel(id){
+    const r=Store.cancel(id);
+    if(!r.ok){toast(r.message);return;}
+    render();toast('已取消该点歌');
+  },
+  toggleHistory(){S.showHistory=!S.showHistory;renderBand();},
+
+  /* 左滑手势 */
+  dragStart(e,id){
+    const el=document.getElementById('qi_'+id);
+    let sx=e.clientX, moved=false, cur=0;
+    const move=ev=>{
+      const dx=ev.clientX-sx;
+      if(Math.abs(dx)>6)moved=true;
+      cur=Math.max(-70,Math.min(0,dx));
+      el.style.transform='translateX('+cur+'px)';
+    };
+    const up=()=>{
+      document.removeEventListener('mousemove',move);
+      document.removeEventListener('mouseup',up);
+      if(cur<-32){el.style.transform='translateX(-70px)';}
+      else{el.style.transform='translateX(0)';}
+      if(!moved){
+        const it=Store.list().waiting.find(x=>x.id===id);
+        if(it){navigator.clipboard&&navigator.clipboard.writeText(
+          '第 '+it.position+' 号，'+it.nickname+'，《'+it.song+'》');
+          toast('已复制叫号：第 '+it.position+' 号 '+it.nickname);}
+      }
+    };
+    document.addEventListener('mousemove',move);
+    document.addEventListener('mouseup',up);
+  },
+
+  /* --- 全局 --- */
+  mockSubmit(){
+    const s=[['后来','刘若英','小美',''],['光辉岁月','Beyond','阿强','想听木吉他版'],
+      ['春风十里','鹿先森乐队','小林',''],['漠河舞厅','柳爽','大鹏','今晚必唱！'],
+      ['你要跳舞吗','新裤子','老王',''],['夜空中最亮的星','逃跑计划','小林','']];
+    const x=s[Math.floor(Math.random()*s.length)];
+    Store.submit({song:x[0],artist:x[1],nickname:x[2],message:x[3]});
+    render();toast('观众点了《'+x[0]+'》');
+  },
+  resetAll(){
+    Store.reset();S.audPage='index';S.successId='';S.showHistory=false;
+    S.form={song:'',artist:'',nickname:'',message:''};S.errors={};
+    render();toast('已重置为初始演示数据');
+  }
+};
+
+function flash(id){
+  setTimeout(()=>{
+    const el=document.getElementById('qi_'+id);
+    if(el){el.classList.add('badge-flash');setTimeout(()=>el.classList.remove('badge-flash'),1400);}
+  },60);
+}
+
+render();
+setInterval(()=>{render();},1500);
+</script>
+</body>
+</html>

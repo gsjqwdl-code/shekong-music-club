@@ -1,0 +1,892 @@
+/* ---------------- 口令门 ---------------- */
+
+.lock {
+  min-height: 100vh;
+  display: flex;
+  /* ★ 卡片整体居中：出口交给微信原生导航栏的返回箭头，
+     页面内不再摆「返回点歌」这类重复出口。 */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx;
+}
+.lock-card {
+  width: 100%;
+  background: #fff;
+  border-radius: var(--r-xl);
+  padding: 64rpx 40rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 8rpx 40rpx rgba(30, 30, 33, .08);
+}
+/* 口令门图标：淡红圆底 56px=112rpx，内嵌红色音符 26px=52rpx（对齐设计 .lock-ico） */
+.lock-ico {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.lock-ico-note { width: 52rpx; height: 52rpx; }
+.lock-title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--navy);
+  margin-top: 22rpx;
+  letter-spacing: 1rpx;
+}
+.lock-sub {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-top: 12rpx;
+  margin-bottom: 12rpx;
+}
+.lock-input { text-align: center; letter-spacing: 8rpx; font-size: var(--fs-title); }
+.lock-btn { margin-top: 28rpx; }
+
+/* ★ 口令门上不再放任何页面内出口 ——
+   误入者要离开，用微信原生导航栏左上角的返回箭头即可。
+   本页永远是被 navigateTo 推进来的（首页 / 我的排队页进入），
+   那个箭头一定在，不需要在页面上重复摆一个「返回点歌」。
+   同理也不再有「清除本机缓存」：输错锁定已取消，
+   口令门不存在死锁状态，那个按钮没有存在理由。 */
+/* ---------------- 顶部状态条 ---------------- */
+
+/* ★ 给状态条自己的深色底 ——
+   原来 .admin-bar 没有背景色，落在 page 的浅灰底上，
+   而 .admin-lock 用的是深底白字（rgba(255,255,255,.45)），
+   实测对比度 1.03:1 —— 「退出」按钮等于在屏幕上不存在。
+   而「退出」是主控把手机交还乐手的唯一入口，必须看得见。 */
+.admin-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--navy);
+  border-radius: var(--r-lg);
+}
+.admin-bar .dot { background: var(--live); }
+
+/* ---------------- 云端主控被占的警示横幅 ---------------- */
+
+/* ★ 这个横幅是「我能进看板但什么都点不动」的唯一解释。
+   之前没它的时候，用户只能看到按钮点了没反应，
+   根本不知道是云端主控位被别人占了。 */
+.owner-warn {
+  display: flex;
+  flex-direction: column;
+  background: var(--film-weak);
+  border: 2rpx solid var(--accent-soft);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.owner-warn-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--sp-2);
+}
+.owner-warn-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1;
+  margin-right: var(--sp-2);
+  flex-shrink: 0;
+}
+.owner-warn-title {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  color: var(--accent-ink);
+  line-height: 1.3;
+}
+.owner-warn-text {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--accent-mute);
+  line-height: 1.5;
+  margin-bottom: var(--sp-3);
+}
+.admin-bar-left { display: flex; align-items: center; }
+.admin-bar-right { display: flex; align-items: center; }
+.admin-live {
+  font-size: var(--fs-sm);
+  color: #fff;
+  font-weight: 500;
+}
+.admin-sync { font-size: var(--fs-sm); color: rgba(255, 255, 255, .62); }
+.admin-lock {
+  font-size: var(--fs-sm);
+  color: #fff;
+  margin-left: var(--sp-2);
+  padding: 26rpx var(--sp-3);
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .14);
+  border: 2rpx solid rgba(255, 255, 255, .3);
+  transition: background var(--dur-short) var(--ease-out);
+}
+.admin-lock:active { background: rgba(255, 255, 255, .28); }
+
+/* ---------------- 口令门补充 ---------------- */
+
+.lock-err {
+  font-size: var(--fs-sm);
+  color: var(--danger);
+  text-align: center;
+  margin-top: 16rpx;
+}
+/* ---------------- 首屏同步中 ---------------- */
+.board-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200rpx;
+  background: #fff;
+  border-radius: var(--r-xl);
+  margin-bottom: var(--sp-4);
+  box-shadow: var(--shadow-1);
+}
+.board-loading-spinner {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid var(--line);
+  border-top-color: var(--navy);
+  border-radius: 50%;
+  animation: board-spin .8s linear infinite;
+  margin-bottom: var(--sp-2);
+}
+@keyframes board-spin {
+  to { transform: rotate(360deg); }
+}
+.board-loading-text {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+}
+
+/* ---------------- 当前演唱（舞台区） ---------------- */
+
+/* ★ 原来用 linear-gradient(160deg, #22355C, #14203A) ——
+   #22355C 不在任何 token 里，且项目其他深色区（index 的 .hero、
+   my-queue 的 .overview、success 的 .ticket）都是纯色 --navy，
+   只有这里不一致。改成 token 化的纯色深底，跨页统一。 */
+.stage {
+  background: var(--navy-deep);
+  border-radius: var(--r-xl);
+  padding: var(--sp-5) var(--sp-4) var(--sp-4);
+  margin-bottom: var(--sp-4);
+  box-shadow: var(--shadow-2);
+}
+
+.stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--sp-3);
+  border-bottom: 2rpx solid rgba(255, 255, 255, .12);
+}
+.stage-head-right {
+  display: flex;
+  align-items: center;
+}
+.stage-label {
+  font-size: var(--fs-sm);
+  /* #9A9CA1 是带蓝调的灰（R154/G156/B161），违反「灰阶一律 R=G=B」。
+     换等亮度的纯中性灰 #9C9C9C：压 --navy-deep #15151A 实测 6.63:1 */
+  color: var(--on-deep-mute);
+  letter-spacing: 2rpx;
+  font-weight: 500;
+}
+/* ★ 原来 wxml 用了 .stage-time，但 wxss 里没有定义 → 这个容器完全没样式。
+   补上：让计时器在标题右侧正常排布。 */
+.stage-time {
+  display: flex;
+  align-items: center;
+  margin-left: var(--sp-2);
+}
+.stage-timer {
+  font-size: var(--fs-lead);
+  color: rgba(255, 255, 255, .72);
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- 下一位 ----------------
+   ★ 主控的另一个核心决策信息：「下一个是谁」。
+     与 .stage-label 的「当前正在演唱」形成成对语义。
+   ★ 2026-11-18 第四轮（用户改款）：与观众端 .board-seq-next 统一成同一套语言 ——
+     红底白字圆角胶囊 + 英文大写 NEXT。改的三点：
+       · 标签从「NEXT 红底胶囊 + 旁边一个『下一位』红字」改成只留胶囊（一个标签说一件事）；
+       · 卡片边框由红描边改为中性描边 —— 红底胶囊已是本卡唯一的红，
+         再套一圈红框会变成「红框 + 红块」，焦点被稀释；
+       · 删掉 .next-up-seq：waiting[0] 恒为队列第一位，那个数字永远是 1，等于没有信息。
+     白字压 --accent #C7401F = 5.02:1 ✅ WCAG AA */
+.next-up {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  box-shadow: var(--shadow-1);
+}
+.next-up-label {
+  display: flex;
+  align-items: center;
+  margin-right: var(--sp-3);
+  flex-shrink: 0;
+}
+/* ★ 2026-11-18 第五轮：字号与观众端 .board-seq-next 同步降到标签轴。
+   跨页同一套语言 —— 两处 NEXT 必须长得一模一样（否则观众和管理端
+   对「下一个上场」这个标记的印象会不一致）。
+   管理端的歌名是 --fs-lead(32rpx)/600，标签 22rpx 明显小于它，
+   层级关系和观众端一致。 */
+.next-up-tag {
+  height: 48rpx;
+  padding: 0 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-tag);
+  font-weight: 600;
+  letter-spacing: 0.5rpx;      /* 与观众端 .board-seq-next 同一套细节 */
+  color: #fff;
+  background: var(--accent);
+  border-radius: var(--r-full);
+  line-height: 1;
+  white-space: nowrap;
+}
+.next-up-body {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+/* ★ 2026-11-18 用户改款：.next-up-seq 整条删除。
+   它渲染的是 waiting[0].position —— 队列第一位恒为 1，
+   这个数字在任何时刻都是 1，等于没有信息，还和旁边的 NEXT 胶囊抢注意力。 */
+.next-up-info {
+  flex: 1;
+  min-width: 0;
+}
+.next-up-song {
+  display: block;
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  color: var(--navy);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.next-up-nick {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-top: 4rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 空台时的预读入口 */
+.stage-song {
+  display: block;
+  font-size: var(--fs-hero);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.24;
+  margin-top: 30rpx;
+  letter-spacing: 1rpx;
+}
+.stage-artist {
+  display: block;
+  font-size: var(--fs-lead);
+  /* ★ 歌手名是深底上的正文，原来的 .6（即 6% 白）几乎不可见 */
+  color: rgba(255, 255, 255, .72);
+  margin-top: 14rpx;
+}
+
+.stage-meta {
+  display: flex;
+  align-items: center;
+  margin-top: 30rpx;
+  background: rgba(255, 255, 255, .07);
+  border-radius: var(--r-sm);
+  padding: 18rpx 22rpx;
+}
+.stage-meta-k {
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, .66);
+  margin-right: 18rpx;
+  flex-shrink: 0;
+}
+.stage-meta-v {
+  font-size: var(--fs-lead);
+  color: #fff;
+  font-weight: 600;
+}
+
+.stage-msg {
+  margin-top: 18rpx;
+  border-left: 4rpx solid var(--accent-soft);
+  padding: 4rpx 0 4rpx 18rpx;
+}
+.stage-msg-label {
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, .58);
+  display: block;
+}
+.stage-msg-text {
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, .88);
+  line-height: 1.55;
+  margin-top: 6rpx;
+}
+
+.stage-ops {
+  display: flex;
+  margin-top: 36rpx;
+}
+.stage-btn {
+  flex: 1;
+  height: 104rpx;
+  font-size: var(--fs-lead);
+  letter-spacing: 2rpx;
+}
+.stage-btn + .stage-btn { margin-left: 20rpx; }
+
+.stage-btn-full { width: 100%; margin-top: 32rpx; }
+
+/* 空台 */
+.stage-idle { text-align: center; padding: 56rpx 32rpx 36rpx; }
+.idle-title {
+  display: block;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  color: #fff;
+}
+.idle-sub {
+  display: block;
+  font-size: var(--fs-sm);
+  /* ★ 空台提示是引导信息，.5 偏暗 */
+  color: rgba(255, 255, 255, .66);
+  margin-top: 14rpx;
+}
+
+/* ---------------- 排队列表 ---------------- */
+
+/* ★ 原来 wxml 用了 .queue 但 wxss 里没定义（只有 .queue-head 等子项）——
+   列表容器没有样式，条目之间的间距全靠子项自己撑。补上。 */
+.queue {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--sp-4);
+}
+
+.queue-head {
+  display: flex;
+  align-items: center;
+  /* 保证右侧按钮有稳定的点击区域，不被文字基线压扁 */
+  min-height: 88rpx;
+  margin-bottom: 12rpx;
+}
+.queue-title {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: 2rpx;
+  padding-left: 16rpx;
+  border-left: 6rpx solid var(--navy);
+  line-height: 1.2;
+}
+.queue-count {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-left: 18rpx;
+  flex-shrink: 0;
+}
+
+/* ---------- 开始新的一场（仅主控机） ---------- */
+.new-session {
+  flex-shrink: 0;
+  margin-left: auto;
+  align-self: center;
+  height: 88rpx;
+  min-width: 200rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  font-size: var(--fs-sm);
+  color: var(--navy-light);
+  padding: 0 24rpx;
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-full);
+  background: #fff;
+  line-height: 1;
+  z-index: 2;
+}
+.new-session-hover {
+  background: var(--fill);
+  border-color: var(--line-strong);
+}
+/* 乐手视角：可见但置灰，表明功能存在但需主控机操作 */
+/* ★ 忙碌态（busy = 网络往返中，瞬时）用 --slate，不是 --muted。
+   区别在于：
+     · 本类 = **瞬时**忙碌 → 按钮在这一两秒里必须仍然清晰可读，
+       否则主控会以为「没点上」，进而重复点击。
+     · .order-btn-off = **结构性**不可用（已在队首/队尾，永远点不动）→ --muted 合适。
+   —— 原先这里和 .gate-btn-off 同为 busy 态却一个 --slate 一个 --muted，
+   同类不同色；这里按上面的判据统一成 --slate。 */
+.new-session-off {
+  color: var(--slate);
+  background: var(--fill);
+  border-color: var(--line-strong);
+}
+
+.queue-hint {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-bottom: 20rpx;
+  padding-left: 22rpx;
+}
+
+.qi {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  padding: var(--sp-3);
+  border-radius: var(--r-lg);
+  border: 2rpx solid var(--line);
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur-short) var(--ease-out),
+              opacity var(--dur-short) var(--ease-out);
+}
+.qi:active { transform: scale(.985); opacity: .92; }
+
+.qi-seq {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: var(--r-md);
+  background: var(--navy);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+.qi-seq-num {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.qi-main { flex: 1; min-width: 0; }
+.qi-line1 {
+  display: flex;
+  align-items: center;
+}
+.qi-song {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  color: var(--navy);
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qi-artist {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-top: 8rpx;
+  /* ★ 2026-11-18：补省略号三件套。
+     原来没有 → 长歌手名会**换行**，把管理端队列行撑高、整列错位。
+     这与首页「长歌手被 flex 压成 0 宽」是同一类缺陷（长文本撑破布局），
+     只是表现相反（一个被压没、一个换行撑开）。
+     components/song-item 的 .si-artist 一直有三件套 —— 这里只是遗漏。 */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qi-msg {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-top: 8rpx;
+  line-height: 1.45;
+}
+.qi-time {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+}
+
+/* 次要信息行：等待时长 + 提交时间
+   ★ 原来「等待 N 分钟」是和歌名挤在同一行的 badge，
+     导致歌名被截断。现在降到独立一行。 */
+.qi-meta {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+.qi-eta {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent-ink);
+  margin-right: var(--sp-2);
+}
+
+/* 队列为空时的提示 */
+.queue-empty {
+  background: #fff;
+  border: 2rpx dashed var(--line-strong);
+  border-radius: var(--r-xl);
+  padding: 56rpx 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.queue-empty-text { font-size: var(--fs-sm); color: var(--slate); }
+
+.qi-ops {
+  display: flex;
+  align-items: center;
+  margin-left: 14rpx;
+  flex-shrink: 0;
+}
+.qi-order {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 96rpx;
+  height: 104rpx;
+  border-radius: var(--r-full);
+  background: var(--film-weak);
+  margin-right: 10rpx;
+}
+.qi-order-hover { background: var(--accent-soft); }
+.qi-order-text {
+  font-size: var(--fs-sm);
+  color: var(--accent-ink);
+  margin-top: 4rpx;
+}
+
+/* ---------------- 排序面板 ---------------- */
+
+.order-panel {
+  background: var(--bg);
+  border-top: 2rpx solid var(--fill);
+  padding: 24rpx 22rpx 22rpx;
+}
+.order-panel-title {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--accent-ink);
+  margin-bottom: 20rpx;
+}
+.order-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+.order-btn {
+  width: 48.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  background: #fff;
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-full);
+  margin-bottom: 12rpx;
+}
+.order-btn:active { background: var(--accent-soft); }
+/* ★ 原来用 opacity: .38 整体降透明 ——
+   实际对比度只有 1.65:1，主控在「置顶/上移」被禁用时
+   看到的是一块几乎看不见的边框。
+   而且只靠透明度区分状态，色觉障碍用户在暗光下双重失效。
+   → 改用独立配色（不用透明度）。
+   ⚠️ 这里**不写** opacity: 1 —— 基类和祖先链都没有 opacity，
+     写出来只是一条死声明，却会让读代码的人以为「这里用了透明度」。
+     禁用态完全由下面三条颜色声明表达。 */
+.order-btn-off {
+  background: var(--fill);
+  border-color: var(--line);
+  color: var(--muted);
+}
+/* ★ 禁用态（已在队首/队尾）用**独立配色**表达，不用 opacity 降透明。
+   文字 --muted #8A8A8E 压 var(--fill) = 3.02:1；
+   箭头（灰描边版）压 var(--fill) 同样 = 3.02:1。
+   ⚠️ 禁用属不可用控件，WCAG 1.4.3 豁免 4.5:1 阈值。
+   ⚠️ 原来图标用 opacity: .35 整体压暗，合成后只有 #A6A6A9 = 2.13:1，
+     几乎看不见；文字用 #8F8A7C（暖调灰 R>G>B）破坏中性灰体系。 */
+.order-btn-off .order-ico,
+.order-btn-off .order-txt { color: var(--muted); }
+/* 排序箭头：SVG（ico-arrow-*），12px=24rpx */
+.order-ico {
+  width: 24rpx;
+  height: 24rpx;
+  margin-right: 10rpx;
+}
+/* 不可用方向（已在队首/队尾）：箭头用灰描边版独立配色表达禁用。
+   ⚠️ 精灵图的颜色是**烘焙进 base64** 的（stroke=#1E1E21），
+     CSS 的 color 改不动它 —— 只能换一份同形状的灰描边图。
+   灰箭头 #8A8A8E 压 var(--fill) = 3.02:1（与禁用文字同一档）。 */
+.order-txt { font-size: var(--fs-sm); color: var(--accent-ink); }
+
+.order-jump {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+.order-jump-label {
+  font-size: var(--fs-sm);
+  color: var(--accent-ink);
+  margin-right: 14rpx;
+}
+.order-jump-input {
+  flex: 1;
+  height: 88rpx;
+  background: #fff;
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-full);
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-lead);
+  color: var(--ink);
+  text-align: center;
+}
+.order-jump-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  padding: 0 var(--sp-4);
+  margin-left: 12rpx;
+  background: var(--accent-ink);
+  color: #fff;
+  font-size: var(--fs-sm);
+  border-radius: var(--r-md);
+}
+.order-jump-btn:active { opacity: .86; }
+
+.order-panel-tip {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--accent-mute);
+  margin-top: 14rpx;
+}
+
+/* ---------------- 已完成 ---------------- */
+
+.done { margin-top: 36rpx; }
+.done-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 4rpx;
+  /* ★ 2026-11-18：折叠开关的点击区实测只有 32rpx 高，远低于 88rpx 下限。
+     → 用 min-height 补足（不用 padding 硬撑，会挤掉标题行距）。 */
+  min-height: 88rpx;
+}
+.done-title { font-size: var(--fs-sm); color: var(--slate); font-weight: 500; }
+.done-toggle { font-size: var(--fs-sm); color: var(--slate); }
+
+.done-list {
+  background: #fff;
+  border-radius: var(--r-xl);
+  padding: 8rpx 24rpx;
+  margin-top: 8rpx;
+}
+.di {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 2rpx solid var(--fill);
+}
+.di:last-child { border-bottom: none; }
+.di-idx {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  width: 44rpx;
+  flex-shrink: 0;
+}
+.di-main { flex: 1; min-width: 0; }
+.di-song {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--ink);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.di-artist {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  /* ★ 2026-11-18：间距由 6rpx 统一为 8rpx（= var(--sp-1)，4/8 网格）。
+     四处「歌名 → 歌手」原本是 8 / 10 / 8 / 6rpx 四个值 ——
+     同一份队列在不同页面读作四种节奏。 */
+  margin-top: 8rpx;
+  /* ★ 同上：补省略号三件套，长歌手名不换行撑高行。 */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.di-status { font-size: var(--fs-sm); flex-shrink: 0; margin-left: 16rpx; }
+.di-ok { color: var(--success); }
+.di-cancel { color: var(--slate); }
+
+/* ---------------- 排麦开关 ---------------- */
+
+.gate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-xl);
+  padding: 22rpx 24rpx;
+  margin-bottom: 24rpx;
+}
+/* 开放中：绿色系 */
+.gate-open {
+  border-color: var(--success-line);
+  background: var(--success-tint);
+}
+/* 已结束：灰色系，视觉上「安静下来」 */
+.gate-shut {
+  border-color: var(--line);
+  background: var(--bg);
+}
+.gate-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.gate-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  margin-right: 18rpx;
+  flex-shrink: 0;
+}
+.gate-open .gate-dot {
+  background: var(--live);
+  box-shadow: 0 0 0 8rpx rgba(46, 158, 91, .12);
+}
+.gate-shut .gate-dot {
+  background: var(--muted);
+}
+.gate-text {
+  flex: 1;
+  min-width: 0;
+}
+.gate-title {
+  display: block;
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.3;
+}
+.gate-tip {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  line-height: 1.45;
+  margin-top: 6rpx;
+}
+/* ★ 2026-11-18：换行补充行。
+   原来靠 WXML 里的裸 \n 断句 —— 但 WXML 文本节点不渲染 \n，
+   屏幕上会直接出现「\n」三个字符。
+   → 改成两个 block 级 text，第二行不重复上面的 margin-top。 */
+.gate-tip-break {
+  margin-top: 0;
+}
+.gate-ops {
+  flex-shrink: 0;
+  margin-left: 20rpx;
+}
+.gate-btn {
+  height: 88rpx;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-full);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gate-btn-hover { opacity: .8; }
+/* 结束排麦：危险色描边，避免误触 */
+.gate-btn-shut {
+  border: 2rpx solid var(--danger-line);
+  background: #fff;
+  color: var(--danger);
+}
+/* 开始排麦：主色实心，醒目可点 */
+.gate-btn-open {
+  background: var(--navy);
+  color: #fff;
+}
+
+.gate-owner-tip {
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-left: var(--sp-2);
+}
+
+/* 返回点歌页 */
+/* ---------------- 退出主控身份 ---------------- */
+
+/* 操作进行中的禁用态
+   ★ 2026-11-18：原来用 opacity:.5 把按钮整体压半透明。
+     半透明会把底色和白字一起压暗，合成后「结束排麦」这几个字
+     基本看不见；暗光下更糟。
+   → 改成独立配色（跟全站 .btn[disabled] 同一套词汇）：
+     底 var(--fill)、文字 --slate（压 var(--fill) = 5.03:1，AA ✅）、
+     描边 --line-strong #DCDCDC。
+     放在 .gate-btn-shut / .gate-btn-open 之后 → 同特异性后来居上，
+     两种按钮都被覆盖。 */
+.gate-btn-off {
+  background: var(--fill);
+  border: 2rpx solid var(--line-strong);
+  color: var(--slate);
+}
+
+/* ================= 改版：公开看板解锁条 ================= */
+/* NEXT 卡：下一位的留言（仅主控可见，谱子入口已搬到观众端点歌页） */
+.next-up-extra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 2rpx solid var(--line);
+}
+.next-up-msg {
+  flex: 1;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+}

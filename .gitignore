@@ -1,0 +1,26 @@
+# 微信开发者工具本地配置（不提交）
+project.private.config.json
+project.config.json.bak*
+*.bak
+
+# 云函数本地密钥（绝不提交）
+cloudfunctions/queue/admin-key.json
+
+# 环境变量与本地密钥
+.env
+.env.*
+
+# 依赖与缓存
+node_modules/
+miniprogram_npm/
+
+# 日志与系统文件
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/

@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "song-item": "/components/song-item/index"
+  },
+  "navigationBarTitleText": "我的排队"
+}

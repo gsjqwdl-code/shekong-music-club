@@ -1,0 +1,60 @@
+<view class="page">
+
+  <!-- 凭证只存内存，退出页面后必须重新输应急口令 -->
+  <view class="card" wx:if="{{!ready}}">
+    <text class="card-title">凭证已失效</text>
+    <text class="card-sub">应急凭证只保存在内存里。请返回管理端，在「解锁」中重新输入应急口令。</text>
+    <view class="em-btn em-top" bindtap="goBack">返回</view>
+  </view>
+
+  <block wx:else>
+    <view class="card">
+      <text class="card-title">应急处理</text>
+      <text class="card-sub">仅在口令泄露、主控位卡住时使用。除「清除本机缓存」外，其余操作对所有设备立即生效。</text>
+    </view>
+
+    <view class="card">
+      <text class="card-title">主控位</text>
+      <text class="card-sub">夺权 = 把主控交给这台设备，原来那台会被踢回只读；清空 = 谁都不是主控。</text>
+      <view class="em-row">
+        <view class="em-btn" bindtap="onClaim">立即夺权</view>
+        <view class="em-btn em-btn-ghost" bindtap="onClearOwner">清空主控位</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <text class="card-title">主控口令</text>
+      <text class="card-sub">修改后所有设备下次登录都按新口令校验；重置 = 恢复 8888。</text>
+      <input
+        class="input em-input"
+        type="number"
+        placeholder="新的 4 位数字口令"
+        placeholder-class="input-placeholder"
+        value="{{newCode}}"
+        maxlength="4"
+        bindinput="onCodeInput"
+      />
+      <view class="em-row">
+        <view class="em-btn" bindtap="onSetCode">修改口令</view>
+        <view class="em-btn em-btn-ghost" bindtap="onResetCode">重置为 8888</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <text class="card-title">本机缓存</text>
+      <text class="card-sub">把这台手机恢复成全新状态（退出主控标记、清掉本机记录）。只清这台手机，绝不删除云端麦序。</text>
+      <view class="em-btn em-btn-warn" bindtap="onClearCache">清除本机缓存</view>
+    </view>
+
+    <!-- ★ 2026-11-18：成功和失败必须分色。
+         原来 tip 只有一个字段，两种结果共用 .em-tip 的灰 →
+         「已夺权」和「云端报错」在屏幕上完全一样。
+         → 按 tipType 挂 em-tip-ok / em-tip-err：
+           成功用品牌绿（--success #3F7A4B，压白底 5.13:1 ✅），
+           失败用危险红（--danger #C7401F，压白底 5.02:1 ✅）。
+           跟全站「墨黑 = 结构、一点红 = 行动/警示」的语言一致。 -->
+    <view class="em-tip {{tipType === 'ok' ? 'em-tip-ok' : (tipType === 'err' ? 'em-tip-err' : '')}}" wx:if="{{tip}}">{{tip}}</view>
+    <view class="em-btn em-btn-ghost em-top" bindtap="goBack">返回管理端</view>
+  </block>
+
+</view>

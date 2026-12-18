@@ -1,0 +1,88 @@
+<!-- ★ 2026-11-18 精简：这一页**不删**，但砍掉了与首页重复的部分。
+     保留的理由（首页「全场麦序」完全没有的三样）：
+       ① 「轮到你了」横幅 + 状态翻转瞬间的震动/Toast 提醒
+       ② 只显示「我」的歌（首页是全场队列）
+       ③ 撤回自己的点歌（观众唯一的自救手段）
+     砍掉的（与首页重复 / 价值低）：
+       概览数字 / 排麦状态提示 / 历史记录 / 页脚工作人员入口 -->
+<view class="page">
+
+  <!-- ★「轮到你了」横幅：正在演唱你的歌 -->
+  <view class="your-turn" wx:if="{{yourTurn}}">
+    <!-- ★ 2026-11-18：原来引用 .ico-mic，但 styles/icons.wxss 里根本没有这个类
+         （只有 ico-mic-off-red / ico-mic-off-gray）—— 横幅上的麦克风是个空白方块。
+         → 换成实际存在的 ico-note-white：白音符压品牌绿 #3F7A4B = 5.13:1。 -->
+    <view class="ico ico-note-white your-turn-ico"></view>
+    <view class="your-turn-body">
+      <text class="your-turn-title">轮到你了</text>
+      <text class="your-turn-song">《{{yourTurnSong}}》正在演唱，准备上台</text>
+    </view>
+  </view>
+
+  <!-- 等待中 -->
+  <view class="sec">
+    <view class="sec-head">
+      <text class="sec-title">等待中</text>
+      <text class="sec-count" wx:if="{{active.length}}">{{active.length}} 条</text>
+    </view>
+
+    <block wx:if="{{active.length}}">
+      <!-- ★ 加 class="song-item" —— 原来 .song-item 这条样式规则
+           写在 wxss 里但标签上没这个 class，间距从来没生效过，
+           列表项是紧贴在一起的。组件开了 addGlobalClass，宿主 class 有效。 -->
+      <song-item
+        class="song-item"
+        wx:for="{{active}}"
+        wx:key="id"
+        item="{{item}}"
+        show-seq="{{true}}"
+        show-eta="{{true}}"
+        retractable="{{true}}"
+        bind:openscore="onOpenScore"
+        bind:retract="onRetract"
+      />
+    </block>
+
+    <!-- ★ 三种空态是**三种不同的事实**，看到错的那一个会让人以为歌丢了：
+           ① 没点过     → 引导去点歌
+           ② 点过但结束 → 告诉他「你的歌唱完了/撤回了」，不是「你还没点」
+           ③ 记录失效   → 歌被取消或乐队换了场
+         ② 是砍掉「历史记录」段之后必须补的 ——
+         以前已唱完的歌显示在下面那段历史里，
+         砍掉之后如果还只写两态，观众会看到「你还没有点歌」，
+         而他明明点过 —— 这是事实错误，不是措辞问题。 -->
+    <view class="empty" wx:elif="{{!loading}}">
+      <view class="ico ico-note-gray empty-ico"></view>
+      <text class="empty-title" wx:if="{{gone}}">之前的点歌已不在队列里</text>
+      <text class="empty-title" wx:elif="{{played}}">你点过的歌已经结束了</text>
+      <text class="empty-title" wx:else>你还没有点歌</text>
+      <text class="empty-sub" wx:if="{{gone}}">可能已被取消，或乐队开始了新的一场</text>
+      <text class="empty-sub" wx:elif="{{played}}">想再唱一首，可以回首页再点</text>
+      <!-- ★ 2026-11-18：按钮改成「回到首页」后，这句的旧文案
+           「或直接点下方按钮提交」是**假承诺** ——
+           按钮只是跳回首页的表单页，从来不提交任何东西。
+           同一组空态里 played 那支已经是「可以回首页再点」，
+           这里对齐成同一口径。
+           状态无关写法（不依赖 open）：两种情况下按钮都是「回到首页」。 -->
+      <text class="empty-sub" wx:else>扫台前二维码，或回首页点歌</text>
+    </view>
+  </view>
+
+  <!-- ★ 页脚主行动：两态统一叫「回到首页」
+       ① 两态跳的是**同一个页面**（/pages/index/index）——
+          原来排麦开着叫「再点一首」、关着叫「回到点歌页」，
+          两个名字会让人以为是两个地方，其实就是同一个。
+       ② ⚠️ 排麦没开 / 已结束时它**依然可点**——
+          它的作用是「回首页看顶部横幅上的说明」，不是「点歌」。
+          所以**不能**用 .btn-off（本站灰底 = 点不动 = 假可供性）：
+          按钮明明能点，却长得像点不动。
+       → 两态都是可点的行动 → 两态都用 .btn-primary（红底白字 = 行动）。
+          排麦关着的时候人是被卡住的，出口反而要最显眼。 -->
+  <view class="foot">
+    <button
+      class="btn btn-lg btn-block btn-primary"
+      bindtap="goIndex"
+    >回到首页</button>
+  </view>
+
+</view>

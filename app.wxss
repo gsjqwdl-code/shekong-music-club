@@ -1,0 +1,307 @@
+@import "styles/icons.wxss";
+
+/* ==================================================================
+ * 全局主题：黑白胶片 · 墨黑 #1E1E21 + 一点红 #C7401F
+ * 灰阶一律 R=G=B 中性，无任何蓝调。
+ *
+ * ★ 设计 token 体系（2026-10-26 套用定稿 screens.html）
+ *   原深蓝/暗金体系整体替换为黑白胶片；token 名保持不变，
+ *   页面里所有 var() 引用自动生效，改一处全局一致。
+ *   ⚠️ 改样式前先看这里，不要再写新的硬编码值。
+ * ================================================================== */
+
+page {
+  /* ---------- 颜色：墨黑 / 中性灰（R=G=B）---------- */
+  --ink: #1E1E21;         /* 墨黑：正文 / 标题 / 深底 */
+  --ink-2: #3A3A3E;       /* 字段名 / 强调正文 */
+  /* ★ 2026-11-18：--sub / --weak 这两个旧名**全站零引用**，是主题迁移时
+     留下的语义别名残留（--slate / --muted 才是真正在用的）。
+     → 删掉，避免以后有人误用 --sub 当「比 slate 更弱的一档」，
+       而这两个值本来就等于 slate / muted，语义完全对不上。
+     灰阶只有两级：**--slate（信息）/ --muted（装饰）**。 */
+  --slate: #666669;       /* 次级说明 / 时间戳 / placeholder（压白底 5.72:1 ✅ AA） */
+  --muted: #8A8A8E;       /* 仅装饰 + 禁用态（分隔符 / 状态点 / 失效按钮） */
+
+  --navy: #1E1E21;        /* 深底（hero / admin-bar / stage 底 / 序号块）= 墨黑 */
+  --navy-deep: #15151A;   /* 更深墨黑（stage 底） */
+  --navy-light: #666669;  /* 白底上的次级文字 / 图标（中性灰，无蓝调） */
+
+  /* ---------- 颜色：一点红 ---------- */
+  --accent: #C7401F;      /* 按钮底 / 强调 / 主色 */
+  --accent-ink: #B03B21;  /* 白底上的红字 */
+  --accent-soft: #FAE5DE; /* 红色徽标底 / 淡红块 */
+  --film-weak: #FAF0EC;   /* 淡红块底（横幅 / 备注） */
+  --accent-mute: #8A5B4B; /* 淡红底上的说明文字：压 --accent-soft = 4.71:1 */
+  --accent-press: #A8351A;/* 主色按钮按压底（比 --accent 更深一档） */
+
+  /* ---------- 颜色：语义色 ---------- */
+  --success: #3F7A4B;
+  --success-soft: #EDF5ED;
+  --success-line: #CFE6D6; /* 成功态描边（开放中） */
+  --success-tint: #F5FBF7; /* 成功态底（开放中） */
+  --danger: #C7401F;
+  --danger-soft: #FAF0EC;
+  --danger-ink: #B03B21;
+  --danger-line: #EAD9D4;  /* 危险动作描边（结束排麦） */
+  --canceled: #76767A;     /* 已取消序号块底：白字压它 = 4.52:1 ✅ */
+  --live: #2E9E5B;        /* 「同步中」指示灯 */
+  --on-deep-mute: #9C9C9C;/* 深底上的次级标签：压 --navy-deep = 6.63:1 ✅ */
+
+  /* ---------- 颜色：中性 ---------- */
+  --line: #E5E5E7;        /* 分割线 / 卡片描边 */
+  --line-strong: #DCDCDC; /* 输入框 / 强描边（R=G=B，无蓝调） */
+  --bg: #FAFAFA;          /* 页面底色 */
+  --card: #FFFFFF;        /* 卡片底 */
+  --surface: #F5F5F5;     /* 输入框 / 内嵌块底 */
+  --fill: #F0F0F2;        /* 中性灰填充：禁用底 / 按压底 / 弱分隔线 */
+
+  /* ---------- 圆角（px × 2 = rpx）----------
+     原 8 / 12 / 16 / 20rpx 收敛为：chip 16 · 输入框/按钮 24 · 卡片 32 · 胶囊 999，
+     与定稿 screens.html 完全对齐。 */
+  --r-sm: 16rpx;          /* chip / 小徽标（8px） */
+  --r-md: 24rpx;          /* 输入框 / 小按钮 / 序号方块（12px） */
+  --r-lg: 32rpx;          /* 列表卡片（16px） */
+  --r-xl: 32rpx;          /* 大卡片（16px） */
+  --r-full: 999rpx;       /* 胶囊 */
+
+  /* ---------- 间距（4/8 网格）---------- */
+  --sp-1: 8rpx;
+  --sp-2: 16rpx;
+  --sp-3: 24rpx;
+  --sp-4: 32rpx;
+  --sp-5: 40rpx;
+  --sp-6: 48rpx;
+  --sp-8: 64rpx;
+  --page-x: 32rpx;        /* 页面左右边距 */
+
+  /* ---------- 字号 ----------
+     全站 6 档字号的唯一真相源。**按语义命名，不按数字命名** ——
+     数字会变，语义不会。想调一档只改这里一行，全站生效。
+     展示级（--fs-display/--fs-hero/--fs-stat）
+       信息级（--fs-title/--fs-lead）
+       辅助级（--fs-sm）
+
+     ★ 2026-11-18：9 档 → 6 档收敛（用户拍板「保守收敛」）。
+       实测 26/28/30/32 四档彼此只差 2rpx（= 1px@375），
+       而 26rpx 一档就占了全站 73 处 —— 说明「9 档」有一半是重复命名，
+       真正撑起层级的只有 150 / 56 / 48 / 40 这几档。
+       收敛方式：**全部向上合并**（小字提级更可读，绝不把小字压小）：
+         26 --fs-caption → 28  （+1px）
+         30 --fs-body    → 32  （+1px）
+         36 --fs-focus   → 40  （+2px）
+       合并后同一数值只留一个 token 名，避免「两个名字一个值」：
+         28 保留 --fs-sm
+         32 保留 --fs-lead
+         40 保留 --fs-title
+       ⚠️ 原 --fs-focus / --fs-body / --fs-caption 三个 token 已**删除**，
+         它们的引用点已全部改指到上面三档。
+         留着会造成「改了一处、另一处没跟着」的错觉。 */
+  --fs-display: 150rpx;   /* 超级焦点：排队号 */
+  --fs-hero: 56rpx;       /* 舞台主歌名 */
+  --fs-stat: 48rpx;       /* 大数字（概览数 / 失效感叹号） */
+  --fs-title: 40rpx;      /* 层级 1：区块标题 / 焦点输入（口令门标题 · 口令输入框）*/
+  --fs-lead: 32rpx;       /* 层级 2：歌名 / 按钮 / 输入框 / 正文 */
+  --fs-sm: 28rpx;         /* 层级 3：辅助说明 / 小标签 / 详情字段名 */
+
+  /* ---------- 标签轴（--fs-tag）----------
+     ★ 2026-11-18 第五轮新增。正文轴（上面 6 档）管「内容」，
+       标签轴管「标记」—— 两者是不同维度，不该混在同一张表里。
+     为什么必须有这一轴：
+       用户原话「NEXT 字号明显过大，和红底胶囊搭配根本不协调」。
+       实测（375pt 模拟器 + 像素级测量）：
+         胶囊高 24px，14pt(28rpx) 大写字母撑在里面 → 字/容器 = 78%
+         （Material chip 标签 37–56%、iOS badge ≈55%）
+         且 4 个大写拉丁字母把 62px 宽的胶囊横向也撑满，
+         胶囊比同一行的歌名「九月底」还宽 → 一个标记抢了正文的分量。
+     铁律：标签**永远小于正文最小档**（22 < 28）——
+       徽标是「这是谁要上场」的提示，不是要读的内容。
+     下限 22rpx（11pt）：标签可以小，
+       但白字压饱和红底 5.02:1 + 600 字重，暗光下仍认得出。
+     ⚠ 改这一档只改这一行，全站标签同步生效。 */
+  --fs-tag: 22rpx;        /* 标签轴：徽标 / 胶囊内文字（比正文最小档小一档） */
+
+  /* ---------- 阴影（墨黑低饱和，无蓝调）---------- */
+  --shadow-1: 0 4rpx 16rpx rgba(30, 30, 33, .07);
+  --shadow-2: 0 8rpx 28rpx rgba(30, 30, 33, .12);
+
+  /* ---------- 动效 ---------- */
+  --ease-out: cubic-bezier(0, 0, .2, 1);
+  --dur-short: 120ms;     /* 按压反馈 */
+  --dur-med: 200ms;       /* 状态切换 */
+
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-lead);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, input, textarea, button {
+  box-sizing: border-box;
+}
+
+/* ---------- 布局 ---------- */
+
+.page {
+  min-height: 100vh;
+  padding: var(--sp-4) var(--page-x) var(--sp-8);
+}
+.page-tight { padding-bottom: var(--sp-4); }
+
+.card {
+  background: var(--card);
+  border-radius: var(--r-xl);
+  padding: var(--sp-4);
+  box-shadow: var(--shadow-1);
+}
+
+.card + .card { margin-top: var(--sp-3); }
+
+.card-title {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: 1rpx;
+}
+
+/* 卡片副标题：解释规则用的一行小字 */
+.card-sub {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-top: 10rpx;
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96rpx;
+  padding: 0 var(--sp-5);
+  border-radius: var(--r-full);
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  line-height: 1;
+  transition: opacity .15s var(--ease-out),
+              background-color .15s var(--ease-out),
+              transform var(--dur-short) var(--ease-out);
+}
+.btn::after { border: none; }
+
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:active { background: var(--accent-press); transform: scale(.97); }
+
+.btn-ghost {
+  background: #fff;
+  color: var(--navy);
+  border: 2rpx solid var(--line-strong);
+}
+.btn-ghost:active { background: var(--fill); transform: scale(.97); }
+
+/* 不可用态：原生 disabled 属性 / 结构性不可用（如「已在队首」）
+   ⚠️ 原来用 `opacity: .45` 整体降透明 —— 文字和底色一起被压暗，
+      白字对压暗后的藏蓝底只有 2.66:1，按钮在页面上几乎看不见。
+      而这里承载的是**关键状态文案**（是否还能点歌），必须看得见。
+      → 改用独立配色，不用透明度。
+   ⚠️ 原来底色 #E9EDF3 是**带蓝调的灰**（R233/G237/B243），
+      配 --muted 文字只有 2.93:1，状态文案在暗光下读不出来。
+      → 底色改中性灰 #F0F0F2、文字改 --slate #666669：实测 5.03:1 ✅
+   ★ 2026-11-18：这条规则原来还带一个 .btn-off（灰底灰字）——
+      它全站唯一的用处是「我的排队」页脚按钮，而那个按钮**始终可点**
+      （作用是回首页看顶部横幅的说明）。
+      灰底在本站语言里 = 点不动 = **假可供性**：
+      按钮明明能点，却长得像点不动。
+      → 连类带样式一起删掉：不可用态只剩 .btn[disabled] 与 .btn-disabled
+        两种表达，免得下一个人再拿「灰底」去表达「可点但次要」。
+        （与本页 token 区删掉 --fs-body / --fs-caption / --fs-focus
+          同一个理由：留着会造成「改了一处、另一处不跟着」的错觉。） */
+.btn[disabled],
+.btn.btn-disabled {
+  background: var(--fill);
+  color: var(--slate);
+  border: 2rpx solid var(--line-strong);
+  opacity: 1;
+}
+
+.btn-sm { height: 88rpx; padding: 0 var(--sp-4); font-size: var(--fs-sm); border-radius: var(--r-md); letter-spacing: 0; }
+.btn-lg { height: 108rpx; font-size: var(--fs-title); }
+
+.btn-block { width: 100%; }
+
+/* ---------- 表单 ---------- */
+
+.field { margin-top: var(--sp-4); }
+.field-label {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  font-weight: 500;
+  margin-bottom: var(--sp-2);
+}
+.field-label .req { color: var(--danger); margin-left: 6rpx; }
+
+.input, .textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 2rpx solid var(--line-strong);
+  border-radius: var(--r-md);
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-lead);
+  color: var(--ink);
+  transition: border-color .15s var(--ease-out), background .15s var(--ease-out);
+}
+.input {
+  height: 96rpx;
+  line-height: 96rpx;
+}
+.textarea {
+  min-height: 208rpx;
+  padding: 22rpx var(--sp-3);
+  line-height: 1.6;
+  font-size: var(--fs-lead);
+}
+.input:focus, .textarea:focus { border-color: var(--navy-light); background: #fff; }
+/* placeholder 是观众填单的唯一格式指引，
+   原来 #AFB9C7 只有 1.88:1，暗光下等于没有。
+   ★ 2026-11-18：--muted #8A8A8E 压白底 3.44:1，仍低于 AA 4.5:1 ——
+     placeholder 是「还没填」的提示，观众看不清就不知道该写什么格式。
+   → 提为 --slate #666669：压白底 5.72:1 ✅
+     视觉上仍比已填内容（--ink）弱一级，层级不塌陷。 */
+.input-placeholder, .textarea-placeholder { color: var(--slate); }
+
+.field-err { font-size: var(--fs-sm); color: var(--danger); margin-top: 10rpx; }
+
+/* ---------- 标签 / 徽标 ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 40rpx;
+  padding: 0 14rpx;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+/* ---------- 分隔 ---------- */
+
+.hr { height: 2rpx; background: var(--line); margin: var(--sp-4) 0; }
+
+/* ---------- 通用 ---------- */
+
+.flex-1 { flex: 1; min-width: 0; }
+.row-between { display: flex; align-items: center; justify-content: space-between; }

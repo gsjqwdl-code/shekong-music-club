@@ -1,0 +1,649 @@
+.hero {
+  background: var(--navy);
+  border-radius: var(--r-xl);
+  padding: var(--sp-5) var(--sp-4) var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.hero-brand { display: flex; flex-direction: column; }
+.hero-name {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 2rpx;
+  line-height: 1.2;
+}
+.hero-sub {
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, .62);
+  margin-top: 10rpx;
+  letter-spacing: 1rpx;
+}
+
+/* 「我的」入口
+   ★ 原来只有 60rpx 高 —— 这是观众查自己排第几位的**唯一入口**，
+     现场站着单手操作，60rpx 容易点空。放大到 88rpx。 */
+.hero-my {
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, .14);
+  border: 2rpx solid rgba(255, 255, 255, .22);
+  transition: background var(--dur-short) var(--ease-out);
+}
+.hero-my:active { background: rgba(255, 255, 255, .26); }
+.hero-my-num { font-size: var(--fs-sm); color: #fff; font-weight: 600; }
+/* 箭头：改用 SVG 图标（styles/icons.wxss 的 ico-chev-right-w），尺寸显式给 */
+.hero-my-arrow { width: 16rpx; height: 16rpx; margin-left: 8rpx; }
+
+/* 概览数据条 */
+.hero-stat {
+  display: flex;
+  align-items: center;
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 2rpx solid rgba(255, 255, 255, .12);
+}
+.stat-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.stat-cell-play {
+  flex: 1.6;
+  flex-direction: row;
+  align-items: center;
+}
+/* 等宽数字：排队人数 1→2→10→11 跳动时不会左右抖 */
+.stat-num {
+  font-size: var(--fs-stat);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.stat-label {
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, .62);
+  margin-top: 10rpx;
+}
+.stat-cell-play .stat-label {
+  margin-top: 0;
+  color: rgba(255, 255, 255, .78);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* ★ 2026-11-18：这一格的状态圆点原来用全局 .dot（红），
+   跟管理端 admin-bar 的绿点语义分裂 —— 同一视觉元素两套颜色。
+   而且红点压深底 #1E1E21 只有 3.31:1。
+   → 统一成 --live 绿（压深底 4.88:1）：绿 = 正在发生，
+     和麦序卡里的 .board-now-dot 是同一个绿，三处口径一致。
+   ⚠️ 只在这里覆盖，不要动 app.wxss 的全局 .dot（管理端在用）。 */
+.stat-cell-play .dot { background: var(--live); }
+.stat-div {
+  width: 2rpx;
+  height: 48rpx;
+  background: rgba(255, 255, 255, .14);
+  margin: 0 var(--sp-3);
+}
+
+/* 提交区 */
+.submit-wrap { margin-top: var(--sp-5); }
+/* ★ 这是「提交后去哪看」的操作指引，不是装饰性文字。
+   原来用 --muted（2.62:1），提到 --slate（5.42:1）。 */
+.submit-tip {
+  display: block;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-top: var(--sp-2);
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-5) 0 var(--sp-1);
+}
+/* 乐队入口：原来只有 ~48rpx 高，撑到 88rpx */
+.footer-link {
+  display: inline-block;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  letter-spacing: 1rpx;
+  padding: 26rpx var(--sp-4);
+  min-height: 88rpx;
+  line-height: 36rpx;
+  text-align: center;
+}
+
+/* ---------------- 排麦已结束提示 ---------------- */
+
+.closed-banner {
+  display: flex;
+  align-items: center;
+  background: var(--film-weak);
+  border: 2rpx solid var(--accent-soft);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+/* ---------------- 横幅图标（纯 CSS，不用 emoji） ---------------- */
+
+/* ★ 为什么不用 emoji：
+     🎤 是彩色位图，不同系统/字号下渲染完全不同 ——
+     在 iOS 是麦克风、在 Android 是另一种样式，尺寸还会顶乱基线。
+     纯 CSS 图形跨设备 100% 一致，且能跟着 token 走。 */
+.closed-banner-ico {
+  position: relative;
+  width: 72rpx;
+  height: 72rpx;
+  flex-shrink: 0;
+  margin-right: var(--sp-3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 已结束：淡红底 + 红色麦克风斜杠 */
+.cb-ico-off {
+  background: var(--accent-soft);
+}
+
+/* 还没开始：浅灰底（未激活的意味） */
+.cb-ico-wait {
+  background: var(--fill);
+}
+
+/* 图标本体：由 styles/icons.wxss 提供红色 / 灰色 mic-off SVG
+   （已结束选 ico-mic-off-red，未开始选 ico-mic-off-gray，见 wxml） */
+.cb-mic-ico {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.closed-banner-text { flex: 1; min-width: 0; }
+.closed-banner-title {
+  display: block;
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  color: var(--accent-ink);
+  line-height: 1.3;
+}
+.closed-banner-tip {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--accent-mute);
+  line-height: 1.55;
+  margin-top: 12rpx;
+}
+/* 关闭 / 未开始排麦时，表单要读起来「不可填」。
+   ★ 2026-11-18：原来整块 .field 挂 opacity:.5 ——
+     opacity 会把标签、已填内容、placeholder 一起压暗，合成后
+     对比度掉到 3:1 以下，暗光下几乎看不见；而且色觉障碍用户
+     暗光下会双重失效。
+   → 改成**独立配色**表达禁用（跟 .btn[disabled] 同一套词汇）：
+     标签走 --slate（压白底 5.72:1，AA ✅），
+     输入框底走 #F0F0F2、描边走 --line-strong #DCDCDC，
+     框内文字走 --slate（压 #F0F0F2 5.03:1，AA ✅）。
+     描边/底色更轻 + 文字去饱和 = 视觉后退，不靠透明度。 */
+.field-off .field-label,
+.field-off .field-label .req {
+  color: var(--slate);
+}
+.field-off .input,
+.field-off .textarea {
+  background: var(--fill);
+  border-color: var(--line-strong);
+  color: var(--slate);
+}
+
+/* ---------------- 诊断条（排查用） ---------------- */
+.diag {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--fill);
+  border-radius: var(--r-md);
+  margin: 0 0 var(--sp-2);
+}
+.diag-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+.diag-ok { background: var(--live); }
+.diag-bad { background: var(--danger); }
+.diag-text {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+}
+.diag-detail {
+  padding: 12rpx var(--sp-3);
+  background: var(--danger-soft);
+  border-radius: var(--r-md);
+  margin: -12rpx 0 var(--sp-2);
+}
+.diag-detail-text {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--danger-ink);
+  word-break: break-all;
+}
+
+/* ================= 全场麦序（公开只读） ================= */
+/* ★ 这一张卡要同时回答观众三个问题：
+     1) 现在轮到谁？   → 深色「正在唱」块（整卡唯一的深色，视觉焦点）
+     2) 后面还有谁？   → 浅色队列行，序号小方块承载顺序
+     3) 这首歌的谱子？ → 每行右侧一条「谱子」文字链
+   ★ 上一版这四处很粗糙，这轮一并重做：
+     · 「● 正在唱」只是浮在深色卡左上角的一个点 + 灰字，没有边界 → 改成胶囊徽章
+     · 深色卡里的「谱子」是白底方框，浮在深卡上非常突兀     → 改成无边框文字链
+     · 队列行只显示昵称（孤零零一个「2」），与深色卡的
+       「歌手 · 昵称」格式对不上                          → 两处统一成 meta
+     · 右侧一列 4 个一模一样的带框方块，机械感强           → 全部去框成文字链 */
+.board-card { margin-bottom: var(--sp-3); }
+
+/* 卡头：标题 + 等待组数徽章 */
+.board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-1);
+}
+.board-count {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  background: var(--fill);
+  padding: 4rpx 18rpx;
+  border-radius: var(--r-full);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- 队列行 ----------------
+   ★ 2026-11-18：歌名与「歌手 · 昵称」已改成**上下排**（见下面 .board-info 一段）——
+     这里原来还留着 2026-11-17「排成一行」的旧描述，已经过时，一并更正。
+     顺序交给左侧序号圆，演唱信息用灰字跟歌名拉开层级，
+     两者的分隔靠「字号 + 颜色差」，不加分隔符（避免和「歌手 · 昵称」
+     里已有的那个点叠在一起）。
+   ★ 行高压到 88rpx —— 正好等于谱子入口的触控区高度：
+     原来上下各 16rpx padding 再加两行文字，一行要 120rpx，
+     四行就吃掉小半屏；现在每行 88rpx，整张列表读起来像一张表。
+   ★ 2026-11-18 用户改款：删掉了队首行的 8rpx 红左轨（连同透明占位）——
+     占位存在的唯一理由是给红轨让位，轨没了占位就该一起删，
+     否则整列会白白左移 8rpx。
+   ★ 2026-11-18 第六轮（用户手绘目标样式定案）：align-items 改回 **center**。
+     第五轮改成 flex-start 的理由是「让序号圆 / 谱子锚回**歌名行**」——
+     但那是**上下排之前**的结论：那时歌名和歌手在同一行，整行只有一条基线。
+     上下排之后内容块变成**两行**，正确的基准是**两行整块的中轴**：
+     顶对齐的标记会落在「歌名行」上、偏离整块中轴 12px，
+     看上去像浮在两行之间偏上，不在任何一条基线上。
+     → align-items:center：.board-info 是最高项（撑满行盒），
+       序号槽与谱子入口（比它矮）自动落在同一条中轴上。
+     ★ 用户手绘目标样式实测：三个标记中心 414 / 526 / 526，
+       对应的「歌名+歌手」两行块中心 411.5 / 525 / 525 —— 全部共轴。
+     ★ 横向一个字没动：手绘图里 NEXT 胶囊、数字圆、歌名三者的左缘
+       与现状几何完全一致（换算后 35 / 32 / 100 vs 现状 32 / 32 / 98），
+       也就是说「左缘齐」本来就是对的，只有竖向是坏的。 */
+.board-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 88rpx;
+  padding: 0;
+  border-bottom: 2rpx solid var(--line);
+}
+/* 序号：原来是 64rpx 深色实心方块，四个排下来比深色「正在唱」卡还抢眼。
+   换成 48rpx 浅灰小圆 —— 顺序照样一眼可读，重量降一半。
+   ★ 2026-11-18 用户改款：圆角方块 → 正圆（border-radius: 50%）。
+     圆比方块更像一块「序号牌」，也和同一列的 NEXT 胶囊圆润同族。 */
+.board-seq {
+  width: 48rpx;
+  height: 48rpx;
+  line-height: 48rpx;
+  text-align: center;
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  background: var(--fill);
+  border-radius: 50%;
+}
+/* 序号槽：固定 112rpx 宽。
+   ★ 槽宽必须**所有行一致**（锁宽），否则歌名列会左右错开。
+     112rpx 的由来：队首的 NEXT 是 4 个拉丁大写字母 @28rpx ≈ 75rpx 字面宽，
+     加左右内边距 12rpx×2 = 24rpx，合计 ≈ 99rpx，槽还留 13rpx 呼吸。
+     ★ 字号优先于宽度：28rpx = 14pt，是站着暗光扫视的底线；
+       歌名区 370 → 350rpx（−20rpx ≈ −0.7 个汉字），
+       而 350rpx 仍放得下 11 个汉字，中文歌名（3-6 字）完全不受影响。 */
+/* ★ 2026-11-18 第五轮：槽内改**左对齐**（原来居中）。
+   实测 bug：NEXT 胶囊 49px 宽、数字圆 24px 宽，各自居中于 58px 槽里，
+   左边缘差 12.7px（x=36.3 vs x=49）—— 整列标记的左线是**锯齿状**的，
+   看着像没对齐。改左对齐后所有标记共用一条左基线（= 卡片内容左边缘），
+   与上面「等待队列」那行标签也对齐了。
+   ★ 为什么不用「居中 + 拉平宽度」：
+     胶囊宽度由「NEXT」四个字撑开，数字圆是固定 48rpx，
+     两者不可能同宽；硬拉平只会把圆撑成椭圆。
+   ★ 2026-11-18 第六轮：用户手绘目标样式实测确认了这条结论 ——
+     草图里 NEXT 胶囊左缘 x=62、数字圆左缘 x=57（同一竖线），
+     两者**中心**反而差 24 草图 px。也就是说「左缘齐」才是目标形态，
+     横向不需要再动；这一轮要修的是**竖向共轴**（见 .board-row）。 */
+.board-seq-slot {
+  width: 112rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* ---------------- 队列区（等待队列） ----------------
+   ★ 深色「正在唱」块 = 现在，下面这条队列 = 等待。
+     分节靠这行**域标签**，不靠一条分割线：
+     「正在唱」是上面那块深色，「等待队列」是这一行字，
+     两者一对照，队列里不含台上那位就自明了。 */
+/* ★ 2026-11-18 第六轮：域标签上下的间距重排。
+   原来 .board-now 的 margin-bottom(24rpx) 与这里的 padding-top(24rpx)
+   **双重叠加** → 深色卡底到「等待队列」标题整整 24px，
+   而标题到首行只有 4px —— 域标题被「上推」贴住下一段，
+   组内/组外层级完全倒了（组外 24px vs 组内 4px）。
+   草图实测：深色卡底 → 域标题约 18px、域标题 → 首行约 14px，
+   外间距略大于内间距，这才是正常的分节关系。
+   ★ 第六轮实测复核：收到 16rpx/16rpx 后是**组外 16px vs 组内 8px**，
+     层级方向对了，但**组内还是偏紧**（草图 14px）—— 域标题仍贴着首行。
+   → 组内（标题→首行）提到 24rpx(12.5px)，
+     组外（深色卡底→标题）由 margin-bottom 16rpx + padding-top 24rpx
+     = 40rpx(20.8px) 承担。
+   ★ 契约：**组外 > 组内**（verify-ui-standards.js「分节层级不倒挂」锁定）。 */
+.board-queue {
+  padding-top: var(--sp-3);
+}
+.board-queue-title {
+  display: block;
+  font-size: var(--fs-sm);   /* 28rpx = 14pt */
+  color: var(--slate);            /* 白底 5.7:1，达 WCAG AA */
+  margin-bottom: var(--sp-3);     /* 24rpx */
+}
+
+/* ---------------- NEXT 标签（队首） ----------------
+   ★ 2026-11-18 第四轮（用户改款）：从「红描边 + 墨黑字」改回「红底白字胶囊」，
+     文案由中文「下一位」改为英文 NEXT，与管理端 .next-up-tag 同一套语言。
+   ★ 2026-11-18 第五轮（用户再批「NEXT 字号明显过大，和红底胶囊搭配
+     根本不协调」）：**字号从正文轴降到标签轴**。
+     实测（375pt 模拟器 + 像素级测量）：
+       胶囊高 24px，14pt 大写字母撑在里面 → 字/容器 = 78%
+       （Material chip 标签 37–56%、iOS badge ≈55%）；
+       且 4 个大写拉丁字母把 62px 宽的胶囊**横向也撑满** ——
+       胶囊比同一行的歌名「九月底」还宽，一个标记抢了正文的分量。
+     改法：字号 28rpx → --fs-tag（22rpx）。
+       字/容器降到 22/48 = 46%，回到胶囊标签的常规区间；
+       横向也跟着收窄，胶囊不再比歌名宽。
+     ★ 层级铁律：标签永远小于正文最小档（22 < 28）——
+       徽标是「这是谁要上场」的提示，不是要读的内容。
+     ★ 为什么还是 600 字重 + 红底白字（不退回描边）：
+       ① 白字压 --accent #C7401F = 5.02:1 ≥ 4.5:1（WCAG AA ✅）；
+       ② 「胶囊形 + 红底 + 英文大写」= 形状/颜色/文字三重通道，
+          灰度下（去掉颜色）也认得出这是个标记（WCAG 1.4.1）；
+       ③ 第四轮用户已确认这个形态本身是对的 ——
+          这次只修**比例**，不动形态。
+   ★ 关于「实心红块像按钮」的顾虑：
+     本标签 48rpx 高（按钮 96rpx）、无 :active 按压反馈、且不绑定任何点击事件，
+     与 .btn-primary 的按钮语言有明确区分，不会被误当成可点的按钮。
+   ★ 高 48rpx = 数字圆同高，左列是一排齐平的标记；
+     圆角 --r-full = 胶囊，与管理端 .next-up-tag 同族。 */
+.board-seq-next {
+  height: 48rpx;
+  padding: 0 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-size: var(--fs-tag);              /* 标签轴 22rpx(11pt)：标记≠内容 */
+  font-weight: 600;
+  letter-spacing: 0.5rpx;      /* 大写拉丁微量字距：字腔匀，不挤成一坨 */
+  color: #fff;                    /* 白字压 --accent #C7401F = 5.02:1 ✅ AA */
+  background: var(--accent);       /* 红底白字 = 全站最强的「下一个上场」信号 */
+  border-radius: var(--r-full);    /* 胶囊 */
+  white-space: nowrap;
+}
+
+/* 歌名 + 演唱信息：**上下排**（歌名一行，歌手·昵称另起一行）
+   ★ 2026-11-18 改版：原来是同一行（flex + align-items: baseline）。
+     改版原因（实测，非推断）：同一行时两段抢同一条横向空间，
+     队列行 .board-info 只有 380rpx，注入长歌名+长歌手后
+       .board-song 实得 182px、.board-meta 实得 0px
+     → 歌手**被 flex 挤成 0 宽 = 等于整段消失**（不是省略号截断）。
+     而歌手名是「谁在唱」的唯一线索，不能整段没了。
+   ★ 上下排行高几乎不涨：现状行高 92rpx，其中 .board-info 内容只有 23px
+     —— 行高下限来自 .board-score 的 min-height:88rpx（谱子入口触控区）。
+     歌手换到第二行多占的 48rpx（8rpx 间距 + 40rpx 行高）
+     正好被这块已有余量吸收，行高约 92 → 116rpx，触控区下限依然满足。 */
+.board-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  /* 纵向排布：歌名占一整行，演唱信息另起一行。
+     不再需要 align-items: baseline —— 纵向时基线对齐没有意义，
+     留着反而会让两段的基线互相对齐、看起来没换行。 */
+  flex-direction: column;
+  align-items: flex-start;
+  /* ★ 2026-11-18 第五轮：行间呼吸放**内容列**，不动 .board-row 的 padding。
+     ⚠️ .board-row 的 padding: 0 + min-height: 88rpx 有既有断言锁着
+        （auth-model.js「队列行行高压到 88rpx（省掉上下 padding）」），
+        而且它就是触控区口径 —— 动它会连带把 88rpx 撑破。
+     为什么必须补这 16rpx：改成上下排后，内容 94rpx 塞在 88rpx 的行里，
+     歌名墨迹顶离上一行分割线只剩 9rpx（改前是 30rpx）—— 行间呼吸掉了 2/3，
+     整列读起来是「挤在一起的两段字」，不是一张表。
+     放进内容列后：歌名墨迹顶 11.2rpx、离分割线 13.2rpx，而行高只 +2rpx。
+   ★ 2026-11-18 第六轮（用户手绘目标样式）：上下各由 8rpx 提到 **16rpx**。
+     用户原话「该加大间距加大间距」—— 草图实测行距（歌名行顶→下一行歌名行顶）
+     约 57px，现状只有 49px，四行挤成一团。
+     提到 16rpx 后行盒 96 → 112rpx。
+     ★ 必须上下**对称**：一旦不对称，「整块内容的中轴」就不等于
+       .board-info 盒子的中轴，.board-row 的 align-items:center 共轴前提就塌了
+       （.board-info 是最高项，行盒高度 = 它的高度）。 */
+  padding: var(--sp-2) 0;
+}
+.board-song {
+  display: block;
+  /* 占满整行宽度：不再用 min-width 卡比例。
+     横向的 flex-shrink 也一起去掉 —— 上下排之后没有横向空间要争，
+     留着 flex-shrink 会让「本该独占一行」的文字仍被算进压缩预算。 */
+  width: 100%;
+  font-size: var(--fs-lead);
+  color: var(--ink);
+  /* ★ 2026-11-18 第五轮：补字重通道 + 显式行高。
+     字重 600：队列行的歌名之前是 400，跟管理端 .qi-song / 观众端 .si-song
+       （都是 600）不是一个字重 —— 同一首歌在不同页面上粗细不一样。
+     行高 1.2：之前靠 line-height: normal（≈1.2，但随字体回退浮动），
+       改成上下排之后**行高直接决定整行的高度**，必须写死，
+       这一列才是稳定的行高表。 */
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 演唱信息：跟深色「正在唱」卡用完全同一个格式（歌手 · 昵称）
+   ★ 现在另起一行，所以用 margin-top 拉开与歌名的距离。
+     ★★ 关键：不再有 flex: 0 3 auto、不再有 max-width: 44%。
+       那两条正是把歌手挤成 0 宽的元凶 —— 上下排之后它独占一行，
+       横向空间是整行宽度，不需要任何压缩预算。
+       保留 overflow/nowrap/ellipsis：极长歌手名仍收尾为省略号，
+       但**至少完整占一行、能看到开头**，不会凭空消失。 */
+.board-meta {
+  display: block;
+  width: 100%;
+  margin-top: 8rpx;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  /* ★ 2026-11-18 第五轮：行高与 .board-song 的 1.2 同档。
+     不写死的话上下排的行高随字体回退浮动，整列不再是整齐的表。 */
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------------- 谱子入口 ----------------
+   ★ 之前是「图标 + 文字」的带框白底胶囊，一列排下来像 4 个一模一样的方块。
+     现在去掉框和底 —— 变成一列安静的文字链，
+     靠顶部那行说明讲清楚用法：可发现性不降，机械感全消。
+   ★ 触控区仍 ≥ 88rpx：靠 min-height 撑，不靠边框。 */
+.board-score {
+  min-height: 88rpx;
+  padding: 0 var(--sp-2);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  border-radius: var(--r-md);
+  transition: background var(--dur-short) var(--ease-out);
+}
+/* ★ 2026-11-18 第六轮：删掉「.board-row .board-score」这条作用域覆盖。
+   它是第五轮加的，目的的是把「♫谱子」锚回**歌名行**——
+   但那是上下排之前的基准（那时整行只有一条基线）。
+   上下排之后内容块是两行，正确基准是**两行整块的中轴**：
+   留着这条覆盖 = 谱子被按歌名行定位 = 它与序号标记不在同一条竖线上，
+   而这正是用户说的「没有居中对齐」。
+   → 现在靠 .board-row 的 align-items:center + 全局 .board-score 的
+     align-items:center 一起把谱子送回中轴，无需任何作用域覆盖。 */
+.board-score:active { background: var(--film-weak); }
+.board-score-ico { width: 28rpx; height: 28rpx; flex: none; }
+/* ★ 谱子入口做成红色（音符 + 文字）——
+     红色 = 谱子，这张卡里所有「取谱子」的入口都是同一个颜色。
+   ⚠️ 白底上的红字必须用 --accent-ink（白底 6.1:1，达 WCAG AA），
+     不能用 --accent（白底只有 2.35:1，达不到 AA）。 */
+.board-score-text {
+  font-size: var(--fs-sm);
+  color: var(--accent-ink);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------------- 当前正在演唱（公开只读） ----------------
+   ★ 跟管理端的「当前正在演唱」同义，但简化版：
+     不放时长计时 —— 观众端只要知道「现在谁在唱、唱的什么」。 */
+/* ★ 2026-11-18 第六轮（用户手绘目标样式）：深色卡改成**一行三段**。
+   原结构是「头行(徽章 + 谱子) + 信息行(歌名·歌手)」两段式：
+   徽章飘在左上、谱子飘在右上，歌名·歌手掉到第二行 ——
+   三块不在同一条竖线上，读起来像两块内容而不是一条信息。
+   草图实测：徽章圆点中心 193.5，两行块中心 194.5 —— 三块同轴同一横排。
+   → .board-now 直接做成 flex 行：徽章 ｜ 歌名·歌手 ｜ 谱子，各段垂直居中。
+   ★ 原来那层「头行」包裹（board-now-head）随之删除 —— 不留死类。
+   ★ gap 由 16rpx 提到 24rpx：徽章胶囊自带左右内边距，
+     16rpx 的 gap 视觉上「正在演唱」几乎贴着歌名；24rpx 才像三个独立段。 */
+.board-now {
+  background: var(--navy);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+/* 状态徽章：之前只是「●」+ 灰字飘在左上角，没有边界、层级很弱。
+   现在做成胶囊 —— 绿点 + 白字，半透明底，一眼看出「正在发生」。 */
+.board-now-badge {
+  display: flex;
+  align-items: center;
+  flex: none;              /* 徽章不被压扁 */
+  padding: 6rpx 20rpx;
+  border-radius: var(--r-full);
+  background: rgba(255, 255, 255, .12);
+}
+.board-now-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--live);
+  margin-right: 10rpx;
+  flex: none;
+}
+.board-now-tag {
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, .92);
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+/* ★ 深色卡也改成一行（跟队列行同构）：
+     一整张卡从上到下都是同一种读法 —— 一条词读完，不用跳。 */
+/* 深色「正在唱」卡：与队列行同构，也是上下排
+   ★ 2026-11-18：实测 .board-now-meta 被挤到只剩 18px，
+     「歌手 · 昵称」几乎读不出来 —— 深色卡是整张麦序卡的视觉焦点，
+     焦点上的信息更不该消失。 */
+.board-now-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;                 /* 占满徽章与谱子之间的中段 */
+  min-width: 0;            /* 长歌名要能触发省略号，而不是把谱子挤出去 */
+}
+/* 歌名是全卡焦点：比队列里的歌名更大更重 */
+.board-now-song {
+  display: block;
+  width: 100%;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 深底上的演唱信息：72% 白字（≥50%，达规范）。
+   ★ 2026-11-18：宽度封顶 46% + flex-shrink 是把歌手挤成 18px 的元凶
+     —— 深色卡里它同样该独占一行。现在不再有 max-width / flex 压缩，
+     歌手名完整占一行；极长时才收尾为省略号。 */
+.board-now-meta {
+  display: block;
+  width: 100%;
+  margin-top: 8rpx;
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, .72);
+  /* ★ 2026-11-18 第五轮：行高与 .board-now-song 的 1.3 严格同构 ——
+     深色卡里歌名和「歌手 · 昵称」是同一组信息，
+     两行行高不一致，两行的字面中心就不在同一条节奏上。 */
+  line-height: 1.3;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------------- 谱子入口在深色卡里的变体 ----------------
+   深底上不能套用白底那套「红图标 + 灰字」 ——
+   改成白字白图标、无框，跟深色卡融在一起。 */
+.board-now .board-score:active { background: rgba(255, 255, 255, .14); }
+.board-now .board-score-text { color: rgba(255, 255, 255, .88); }
+.board-now .board-score:active .board-score-text { color: #fff; }
+
+/* 展开全部 / 收起
+   ★ 纯渲染切换：list 返回的 waiting 已是全量，boardAll 在内存里，
+     点一下只是换渲染数组，不发任何请求。 */
+.board-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  min-height: 88rpx;
+  margin-top: var(--sp-1);
+}
+.board-toggle-text { font-size: var(--fs-sm); color: var(--accent-ink); }
+.board-toggle-ico { width: 24rpx; height: 24rpx; flex: none; }
+.board-toggle-ico.is-up { transform: rotate(180deg); }
+.board-toggle:active { opacity: .6; }

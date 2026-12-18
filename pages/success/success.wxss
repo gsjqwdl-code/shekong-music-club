@@ -1,0 +1,206 @@
+.ok-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24rpx 0 40rpx;
+}
+
+.ok-mark {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 26rpx;
+}
+/* 「!」号：只出现在「记录已失效」态，底色是 .ok-mark-gone 的中性灰
+   #8A8A8E —— 不是白底。红字压这个灰只有 1.46:1（#C7401F）/
+   1.75:1（--accent-ink #B03B21），都看不见。
+   → 改白字 #fff 压 #8A8A8E = 3.44:1；字号 48rpx 粗体属 WCAG 大字号，
+     阈值 3:1，达标 ✅。中性灰底 + 白字也正好落在「灰 = 失效」的语义上。 */
+.ok-tick {
+  font-size: var(--fs-stat);
+  color: #fff;
+  line-height: 1;
+  font-weight: 600;
+  transform: translateY(-4rpx);
+}
+/* 成功勾：SVG 图标（ico-check-red，粗 2.4），28px=56rpx，与设计一致 */
+.ok-tick-ico {
+  width: 56rpx;
+  height: 56rpx;
+}
+.ok-title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: 1rpx;
+}
+.ok-sub {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-top: 14rpx;
+}
+
+/* ★ 2026-11-18：加载态。
+   原来 loading=true 时整页白屏（两个 wx:if 条件都不命中），
+   现场网络慢时用户盯着一片空白，以为自己点的歌丢了。
+   → 补一个和 admin.board-loading 同款的转圈提示。
+   配色跟管理端一致：中性灰描边 + 墨黑旋转头。 */
+.page-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}
+.load-spinner {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid var(--line);
+  border-top-color: var(--navy);
+  border-radius: 50%;
+  animation: load-spin .8s linear infinite;
+  margin-bottom: var(--sp-2);
+}
+@keyframes load-spin {
+  to { transform: rotate(360deg); }
+}
+.load-text {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+}
+
+/* 序号票据 */
+.ticket {
+  background: #FFFFFF;
+  border-radius: var(--r-xl);
+  padding: var(--sp-5) var(--sp-4) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--sp-3);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-2);
+}
+.ticket-label {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  letter-spacing: 2rpx;
+}
+.ticket-num-wrap {
+  display: flex;
+  align-items: baseline;
+  margin-top: 12rpx;
+}
+/* ★ 等宽数字：排队号 9→10 时数字宽度不变，票据不会左右跳 */
+.ticket-num {
+  font-size: var(--fs-display);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  letter-spacing: -2rpx;
+  font-variant-numeric: tabular-nums;
+}
+.ticket-unit {
+  font-size: var(--fs-lead);
+  color: var(--slate);
+  margin-left: 12rpx;
+}
+.ticket-meta {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 2rpx solid rgba(255, 255, 255, .14);
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.ticket-ahead {
+  font-size: var(--fs-sm);
+  color: var(--accent-ink);
+  letter-spacing: 1rpx;
+}
+.ticket-ahead-done { color: var(--slate); }
+
+/* 详情 */
+.detail-row {
+  padding: var(--sp-2) 0;
+  border-bottom: 2rpx solid var(--fill);
+}
+/* ★ 字段名是观众扫一眼靠它定位的，提到 --slate（5.42:1） */
+.detail-k {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  flex-shrink: 0;
+}
+.detail-v {
+  font-size: var(--fs-lead);
+  color: var(--ink);
+  text-align: right;
+  max-width: 66%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.detail-strong { font-weight: 600; color: var(--navy); }
+
+.detail-msg {
+  margin-top: var(--sp-3);
+  background: var(--surface);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+}
+.detail-msg-label {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  display: block;
+  margin-bottom: 8rpx;
+}
+.detail-msg-text {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+/* 谱子卡 */
+.score-card {
+  display: flex;
+  align-items: center;
+}
+.score-title {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  color: var(--navy);
+  display: block;
+}
+.score-sub {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  display: block;
+  margin-top: 8rpx;
+}
+
+.ops { margin-top: var(--sp-5); }
+.ops-sub {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: var(--sp-3);
+}
+/* ★ 原来只有 ~46rpx 高，撑到 88rpx */
+.ops-link {
+  display: inline-block;
+  font-size: var(--fs-sm);
+  color: var(--navy-light);
+  padding: 28rpx var(--sp-3);
+  min-height: 88rpx;
+  line-height: 32rpx;
+}
+.ops-sep { font-size: var(--fs-sm); color: var(--muted); margin: 0 4rpx; }
+/* 记录已失效时的提示标记（中性灰底，与「红 = 行动」区分开） */
+.ok-mark-gone {
+  background: var(--muted);
+}

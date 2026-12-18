@@ -1,0 +1,88 @@
+/* ★「轮到你了」横幅
+   用品牌绿（--success）强调「该你上台了」，触控/阅读区足够大。 */
+.your-turn {
+  display: flex;
+  align-items: center;
+  background: var(--success);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.your-turn-ico {
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: var(--sp-3);
+  flex-shrink: 0;
+}
+.your-turn-body { display: flex; flex-direction: column; min-width: 0; }
+.your-turn-title {
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+}
+.your-turn-song {
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 4rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 区块 */
+.sec { margin-bottom: var(--sp-5); }
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--sp-3);
+}
+.sec-title {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: 2rpx;
+  padding-left: var(--sp-2);
+  border-left: 6rpx solid var(--navy);
+  line-height: 1.2;
+}
+.sec-count { font-size: var(--fs-sm); color: var(--slate); }
+
+/* ★ 歌曲条目之间的间距
+   ⚠️ 原来写的是 `.song-item { margin-bottom: 18rpx; }`，
+      但 wxml 里 <song-item> 标签**没有 class="song-item"**，
+      而组件根节点的类名是 `.si` —— 这条规则**从来没生效过**，
+      所以列表项是紧贴在一起的。
+      → 改成给宿主标签加 class（组件开了 addGlobalClass，宿主 class 生效）。 */
+.song-item {
+  display: block;
+  margin-bottom: var(--sp-2);
+}
+
+/* 空态 */
+.empty {
+  background: #fff;
+  border-radius: var(--r-xl);
+  padding: 72rpx var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 2rpx dashed var(--line-strong);
+}
+/* 空态音符：SVG 图标（ico-note-gray），64rpx 见方 */
+.empty-ico { width: 64rpx; height: 64rpx; }
+.empty-title {
+  font-size: var(--fs-lead);
+  color: var(--slate);
+  font-weight: 600;
+  margin-top: var(--sp-3);
+}
+.empty-sub {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-top: 12rpx;
+}
+
+.foot { margin-top: 12rpx; }
+

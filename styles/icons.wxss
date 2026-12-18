@@ -1,0 +1,42 @@
+/* ==================================================================
+ * 图标精灵（base64 编码 SVG）—— 黑白胶片图标集
+ * 由 preview/screens.html 的定稿图标生成；颜色直接烘焙进 SVG，
+ * 尺寸由各页面 class 的 width/height 控制（这里只给资源，不给尺寸）。
+ * ⚠️ 本文件由脚本生成，不要手改 base64；要改图标就重跑生成脚本。
+ * ================================================================== */
+
+.ico {
+  display: inline-block;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.ico-note-gray { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMyAxMyIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTUgOS42VjIuOWw1LjItMXY2LjciIHN0cm9rZT0iIzY2NjY2OSIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjMuNyIgY3k9IjEwIiByPSIxLjUiIHN0cm9rZT0iIzY2NjY2OSIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48Y2lyY2xlIGN4PSI4LjkiIGN5PSI5LjEiIHI9IjEuNSIgc3Ryb2tlPSIjNjY2NjY5IiBzdHJva2Utd2lkdGg9IjEuMyIvPjwvc3ZnPg=="); }
+.ico-note-white { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMyAxMyIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTUgOS42VjIuOWw1LjItMXY2LjciIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjMuNyIgY3k9IjEwIiByPSIxLjUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48Y2lyY2xlIGN4PSI4LjkiIGN5PSI5LjEiIHI9IjEuNSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjEuMyIvPjwvc3ZnPg=="); }
+.ico-note-red { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNiAyNiIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTEwIDE3LjRWNi4yTDE5LjQgNC40VjE1LjYiIHN0cm9rZT0iI0M3NDAxRiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjcuNiIgY3k9IjE4LjIiIHI9IjIuNiIgc3Ryb2tlPSIjQzc0MDFGIiBzdHJva2Utd2lkdGg9IjEuOCIvPjxjaXJjbGUgY3g9IjE3IiBjeT0iMTYuNCIgcj0iMi42IiBzdHJva2U9IiNDNzQwMUYiIHN0cm9rZS13aWR0aD0iMS44Ii8+PC9zdmc+"); }
+.ico-check-red { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNiAyNiIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTUuNiAxMy4yTDEwLjggMTguNEwyMC42IDguMiIgc3Ryb2tlPSIjQzc0MDFGIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+"); }
+.ico-chev-right-w { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4IDgiIGZpbGw9Im5vbmUiPjxwYXRoIGQ9Ik0zIDEuNEw1LjYgNEwzIDYuNiIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+"); }
+.ico-chev-down-gray { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTIuNiAzLjlMNSA2LjNMNy40IDMuOSIgc3Ryb2tlPSIjOEE4QThFIiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+"); }
+.ico-mic-off-red { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSI+PHJlY3QgeD0iNi40IiB5PSIxLjgiIHdpZHRoPSI1LjIiIGhlaWdodD0iOC40IiByeD0iMi42IiBzdHJva2U9IiNDNzQwMUYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTMuNiA4LjZWOWE1LjQgNS40IDAgMCAwIDEwLjggMFY4LjYiIHN0cm9rZT0iI0M3NDAxRiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik05IDE0LjJWMTYuMiIgc3Ryb2tlPSIjQzc0MDFGIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIuOCAyLjhMMTUuMiAxNS4yIiBzdHJva2U9IiNDNzQwMUYiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4="); }
+.ico-mic-off-gray { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSI+PHJlY3QgeD0iNi40IiB5PSIxLjgiIHdpZHRoPSI1LjIiIGhlaWdodD0iOC40IiByeD0iMi42IiBzdHJva2U9IiM4QThBOEUiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTMuNiA4LjZWOWE1LjQgNS40IDAgMCAwIDEwLjggMFY4LjYiIHN0cm9rZT0iIzhBOEE4RSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik05IDE0LjJWMTYuMiIgc3Ryb2tlPSIjOEE4QThFIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIuOCAyLjhMMTUuMiAxNS4yIiBzdHJva2U9IiM4QThBOEUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4="); }
+.ico-arrow-top { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTYgMTAuMlYxLjhNNiAxLjhMMi42IDUuMk02IDEuOEw5LjQgNS4yIiBzdHJva2U9IiMxRTFFMjEiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4="); }
+.ico-arrow-up { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTYgMTAuMlYyLjJNNiAyLjJMMi45IDUuM002IDIuMkw5LjEgNS4zIiBzdHJva2U9IiMxRTFFMjEiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4="); }
+.ico-arrow-down { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTYgMS44VjkuOE02IDkuOEwyLjkgNi43TTYgOS44TDkuMSA2LjciIHN0cm9rZT0iIzFFMUUyMSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="); }
+.ico-arrow-bottom { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTYgMS44VjEwLjJNNiAxMC4yTDIuNiA2LjhNNiAxMC4yTDkuNCA2LjgiIHN0cm9rZT0iIzFFMUUyMSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="); }
+
+/* ★ 2026-11-18：灰色版箭头（禁用态）。
+   ★ 为什么必须是「另一份同形状的 base64」而不是给现有箭头改 color：
+     SVG 的 stroke 是**烘焙进 base64** 的，CSS 的 color 属性改不动它 ——
+     这是图标精灵的固有约束（.ico-note-gray / .ico-note-red 就是这么并存的）。
+   ★ 为什么不用 opacity 表达禁用态：
+     opacity 会把描边一起压暗，合成后灰箭头只有 3.02:1（压 --fill），
+     暗光下几乎看不见；而且项目铁律是「不用 opacity 表达状态」。
+   ★ 灰箭头 #8A8A8E 压 --fill #F0F0F2 = 3.02:1 —— 禁用属不可用控件，
+     WCAG 1.4.3 豁免 4.5:1 阈值，1.4.11 图形符号阈值 3:1 也刚好达标。 */
+.ico-arrow-top-gray { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTYgMTAuMlYxLjhNNiAxLjhMMi42IDUuMk02IDEuOEw5LjQgNS4yIiBzdHJva2U9IiM4QThBOEUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4="); }
+.ico-arrow-up-gray { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTYgMTAuMlYyLjJNNiAyLjJMMi45IDUuM002IDIuMkw5LjEgNS4zIiBzdHJva2U9IiM4QThBOEUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4="); }
+.ico-arrow-down-gray { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTYgMS44VjkuOE02IDkuOEwyLjkgNi43TTYgOS44TDkuMSA2LjciIHN0cm9rZT0iIzhBOEE4RSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="); }
+.ico-arrow-bottom-gray { background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTYgMS44VjEwLjJNNiAxMC4yTDIuNiA2LjhNNiAxMC4yTDkuNCA2LjgiIHN0cm9rZT0iIzhBOEE4RSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="); }

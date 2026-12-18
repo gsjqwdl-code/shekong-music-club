@@ -1,0 +1,143 @@
+.si {
+  background: #fff;
+  border-radius: var(--r-lg);
+  border: 2rpx solid var(--line);
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur-short) var(--ease-out),
+              opacity var(--dur-short) var(--ease-out);
+}
+.si:active { transform: scale(.99); opacity: .94; }
+
+.si-head {
+  display: flex;
+  padding: var(--sp-3);
+}
+
+/* 序号块
+   ★ 观众反复打开这一页就是为了看「我在第几位」——
+     原来 64rpx 方块 + 32rpx 数字，而 success 页同一件事用 150rpx，
+     字重差 4.7 倍。这里放大到 88rpx（同时满足触控要求）。 */
+.si-seq {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: var(--r-md);
+  background: var(--navy);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: var(--sp-2);
+  flex-shrink: 0;
+}
+.si-seq-num {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.si-seq-done { background: var(--success); font-size: var(--fs-title); }
+.si-seq-ico { font-size: var(--fs-lead); color: var(--accent); line-height: 1; }
+/* 「已取消」序号块：白字必须压住底色。
+   原来 #B0B0B4 白字只有 2.16:1 —— 观众恰恰要靠它知道自己的歌被撤了，
+   暗光下却基本看不见。压深到 #76767A 后白字 = 4.52:1（AA ✅）。
+   ⚠️ 不用 --muted #8A8A8E：白字只有 3.44:1，不达 AA。 */
+.si-seq-canceled { background: var(--canceled); color: #fff; font-size: var(--fs-title); }
+
+/* 内容 */
+.si-main { flex: 1; min-width: 0; }
+
+.si-line1 {
+  display: flex;
+  align-items: center;
+}
+.si-song {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  color: var(--navy);
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.si-badge { margin-left: 14rpx; flex-shrink: 0; }
+
+.si-artist {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  /* ★ 2026-11-18：间距由 10rpx 统一为 8rpx（= var(--sp-1)，4/8 网格）。
+     四处「歌名 → 歌手」原本是 8 / 10 / 8 / 6rpx 四个值，
+     同一份队列在不同页面读作四种节奏。 */
+  margin-top: 8rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 观众留言：对乐手是重要信息（调性、想说的话），
+   原来 #8B95A5 只有 3.03:1，暗光下读不出来。 */
+.si-msg {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  margin-top: 12rpx;
+  line-height: 1.5;
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 14rpx 16rpx;
+}
+
+.si-foot {
+  display: flex;
+  align-items: center;
+  margin-top: var(--sp-2);
+}
+.si-time { font-size: var(--fs-sm); color: var(--slate); }
+/* ★ 等待信息是观众唯一真正要读的数字。
+   原来用 var(--accent)（#C8A45C）在白底只有 2.35:1 →
+   改用 accent-ink（4.89:1），并加粗。 */
+.si-eta {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+/* 谱子入口 + 撤回按钮：同一行并排，各占一半 */
+.si-actions {
+  display: flex;
+}
+.si-action {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  border-top: 2rpx solid var(--line);
+  background: var(--bg);
+  transition: background var(--dur-short) var(--ease-out);
+}
+/* 谱子音符：SVG（ico-note-gray），13px=26rpx */
+.si-action-ico {
+  width: 26rpx;
+  height: 26rpx;
+  margin-right: 10rpx;
+}
+.si-action-text {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  font-weight: 500;
+}
+.si-action:active { background: var(--fill); }
+
+/* 观众自助撤回按钮
+   ★ 与「查看谱子」并排时各占一半宽度（flex:1），触控区保持 88rpx 高。
+   ★ 危险动作用红色文字，符合「撤销」的心理预期；
+     原来用 #B54708（项目外的橙色），会让「红 = 行动/撤销」的语言被稀释 ——
+     全站只有「一点红」一个彩色系，橙色出现像另一个功能类别。
+     → 改 var(--danger-ink) #B03B21：压 #FAFAFA 实测 5.76:1（AA ✅）。 */
+.si-action-retract {
+  flex: 1;
+  border-left: 2rpx solid var(--line);
+}
+.si-action-retract .si-action-text { color: var(--danger-ink); }

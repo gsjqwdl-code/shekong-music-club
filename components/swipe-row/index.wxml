@@ -1,0 +1,19 @@
+<view class="swipe">
+  <!-- 底层操作按钮 -->
+  <view class="swipe-actions" style="width:{{actionWidth}}rpx;">
+    <view class="swipe-btn" bindtap="onAction">{{actionText}}</view>
+  </view>
+
+  <!-- 上层内容 -->
+  <view
+    class="swipe-content"
+    style="transform: translateX({{offset}}px); transition: transform .22s ease;"
+    bindtouchstart="onTouchStart"
+    bindtouchmove="onTouchMove"
+    bindtouchend="onTouchEnd"
+    bindtouchcancel="onTouchEnd"
+    bindtap="onTapContent"
+  >
+    <slot />
+  </view>
+</view>

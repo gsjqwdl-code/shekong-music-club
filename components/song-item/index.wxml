@@ -1,0 +1,38 @@
+<view class="si" wx:if="{{item}}">
+
+  <view class="si-head">
+    <view class="si-seq" wx:if="{{showSeq}}">
+      <text class="si-seq-num" wx:if="{{item.status === 'waiting'}}">{{item.position}}</text>
+      <text class="si-seq-ico" wx:elif="{{item.status === 'playing'}}">●</text>
+      <text class="si-seq-num si-seq-done" wx:elif="{{item.status === 'done'}}">✓</text>
+      <text class="si-seq-ico si-seq-canceled" wx:else>×</text>
+    </view>
+
+    <view class="si-main">
+      <view class="si-line1">
+        <text class="si-song">{{item.song}}</text>
+        <text class="badge badge-{{item.status}} si-badge">{{item.status === 'waiting' ? '等待中' : item.status === 'playing' ? '正在演唱' : item.status === 'done' ? '已演唱' : '已取消'}}</text>
+      </view>
+      <text class="si-artist">{{item.artist}} · {{item.nickname}}</text>
+      <text class="si-msg" wx:if="{{item.message}}">「{{item.message}}」</text>
+
+      <view class="si-foot">
+        <text class="si-time">{{item.timeText}}</text>
+        <text class="si-eta" wx:if="{{showEta && item.status === 'waiting'}}">· 前方 {{item.ahead}} 条 · 约 {{item.etaMinutes}} 分钟</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="si-actions">
+    <view class="si-action" bindtap="onOpenScore">
+      <view class="ico ico-note-gray si-action-ico"></view>
+      <text class="si-action-text">查看谱子</text>
+    </view>
+
+    <!-- 观众自助撤回：只在等待中的自己的歌上显示 -->
+    <view class="si-action si-action-retract" wx:if="{{retractable && item.status === 'waiting'}}" catchtap="onRetract">
+      <text class="si-action-text">撤回</text>
+    </view>
+  </view>
+
+</view>

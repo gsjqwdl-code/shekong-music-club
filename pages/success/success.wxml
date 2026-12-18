@@ -1,0 +1,103 @@
+<!-- 记录已不在队列（被取消 / 换场清空 / 链接失效）时的兜底 -->
+<!-- ★ 2026-11-18：原来只有两个分支 ——
+     wx:if="{{!item && !loading}}"（兜底）+ wx:elif="{{item}}"（成功）。
+     loading=true 时两个条件都不命中 → **整页白屏**，
+     而 loading=true 恰恰是 onLoad 后的第一帧状态（现场网络慢时白屏好几秒）。
+     → 补一个 loading 分支，排在最前面，三态互斥且全覆盖。 -->
+<view class="page page-tight page-loading" wx:if="{{loading}}">
+  <view class="load-spinner"></view>
+  <text class="load-text">正在读取你的排队状态…</text>
+</view>
+
+<view class="page page-tight" wx:elif="{{item}}">
+
+  <!-- 成功状态 -->
+  <view class="ok-head">
+    <view class="ok-mark">
+      <view class="ico ico-check-red ok-tick-ico"></view>
+    </view>
+    <text class="ok-title">你已成功点歌</text>
+    <text class="ok-sub">请留意现场叫号，轮到你时请上台演唱</text>
+  </view>
+
+  <!-- 排队序号：全场最大号的元素 -->
+  <view class="ticket">
+    <text class="ticket-label">你的排队序号</text>
+    <view class="ticket-num-wrap">
+      <text class="ticket-num">{{item.position}}</text>
+      <text class="ticket-unit">位</text>
+    </view>
+    <view class="ticket-meta">
+      <text class="ticket-ahead" wx:if="{{item.status === 'waiting'}}">前方还有 {{item.ahead}} 条等待</text>
+      <text class="ticket-ahead" wx:elif="{{item.status === 'playing'}}">轮到你了，请上台</text>
+      <text class="ticket-ahead ticket-ahead-done" wx:else>本轮已完成</text>
+    </view>
+  </view>
+
+  <!-- 点歌详情 -->
+  <view class="card">
+    <text class="card-title">点歌详情</text>
+    <view class="hr"></view>
+
+    <view class="row-between detail-row">
+      <text class="detail-k">歌曲</text>
+      <text class="detail-v detail-strong">{{item.song}}</text>
+    </view>
+    <view class="row-between detail-row">
+      <text class="detail-k">原唱</text>
+      <text class="detail-v">{{item.artist}}</text>
+    </view>
+    <view class="row-between detail-row">
+      <text class="detail-k">演唱者</text>
+      <text class="detail-v">{{item.nickname}}</text>
+    </view>
+    <view class="row-between detail-row">
+      <text class="detail-k">提交时间</text>
+      <text class="detail-v">{{item.timeText}}</text>
+    </view>
+
+    <view class="detail-msg" wx:if="{{item.message}}">
+      <text class="detail-msg-label">留言</text>
+      <text class="detail-msg-text">{{item.message}}</text>
+    </view>
+  </view>
+
+  <!-- 谱子入口 -->
+  <view class="card score-card">
+    <view class="flex-1">
+      <text class="score-title">想先练一下？</text>
+      <text class="score-sub">跳转「有谱么」查看 {{item.song}} 的乐谱</text>
+    </view>
+    <view class="btn btn-ghost btn-sm" bindtap="openScore">查看谱子</view>
+  </view>
+
+  <view class="ops">
+    <button class="btn btn-primary btn-lg btn-block" bindtap="goMyQueue">查看我的队列</button>
+    <view class="ops-sub">
+      <text class="ops-link" bindtap="goIndex">再点一首</text>
+      <text class="ops-sep">·</text>
+      <text class="ops-link" bindtap="copyScore">复制谱子链接</text>
+    </view>
+  </view>
+
+</view>
+
+<!-- 兜底：记录已不在队列（被取消 / 换场清空 / 链接失效） -->
+<!-- ★ 必须放在最后并用 wx:else —— 这样 loading / item / 兜底 三态互斥且全覆盖，
+     不会漏出白屏。 -->
+<view class="page page-tight" wx:else>
+  <view class="ok-head">
+    <view class="ok-mark ok-mark-gone">
+      <text class="ok-tick">!</text>
+    </view>
+    <text class="ok-title">找不到这条点歌了</text>
+    <text class="ok-sub">它可能已被取消，或乐队开始了新的一场</text>
+  </view>
+
+  <view class="ops">
+    <button class="btn btn-primary btn-lg btn-block" bindtap="goIndex">回到点歌首页</button>
+    <view class="ops-sub">
+      <text class="ops-link" bindtap="goMyQueue">查看我的排队状态</text>
+    </view>
+  </view>
+</view>

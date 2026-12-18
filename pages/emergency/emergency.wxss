@@ -1,0 +1,57 @@
+.em-input {
+  margin-top: var(--sp-3);
+  text-align: center;
+  letter-spacing: 8rpx;
+  font-size: var(--fs-title);
+  min-height: 96rpx;
+  background: var(--surface);
+  border: 2rpx solid var(--line-strong);
+  border-radius: var(--r-md);
+}
+.em-row {
+  display: flex;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+.em-btn {
+  flex: 1;
+  min-height: 96rpx;
+  line-height: 96rpx;
+  text-align: center;
+  font-size: var(--fs-lead);
+  color: #FFFFFF;
+  background: var(--accent);
+  border-radius: var(--r-md);
+}
+.em-btn:active { transform: scale(.98); }
+.em-btn-ghost {
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 2rpx solid var(--line-strong);
+}
+.em-btn-warn {
+  margin-top: var(--sp-3);
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  border: 2rpx solid var(--line-strong);
+}
+.em-top { margin-top: var(--sp-4); }
+.em-tip {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--slate);
+}
+/* ★ 2026-11-18：提示分色。
+   原来成功和失败都是同一个灰 → 应急场景下主控分不清成败，
+   而这页恰恰是「出事了才进来」的页面，最需要一眼看出结果。
+   → 成功 = 品牌绿（--success #3F7A4B，压白底 5.13:1 ✅）
+     失败 = 危险红（--danger #C7401F，压白底 5.02:1 ✅）
+   两者都 AA 达标，不用透明度、不用灰度暗示。 */
+.em-tip-ok {
+  color: var(--success);
+  font-weight: 500;
+}
+.em-tip-err {
+  color: var(--danger);
+  font-weight: 500;
+}

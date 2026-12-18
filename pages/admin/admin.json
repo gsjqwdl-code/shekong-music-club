@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "swipe-row": "/components/swipe-row/index"
+  },
+  "navigationBarTitleText": "管理端",
+  "navigationBarBackgroundColor": "#1E1E21"
+}

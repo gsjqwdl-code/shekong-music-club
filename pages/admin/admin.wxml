@@ -1,0 +1,335 @@
+<view class="page">
+
+  <!-- ============ 工作人员门禁 ============
+       ★ 公开信息（正在演唱 / 全场麦序）已经全部搬到观众端首页，
+         这里只保留主控工作台 —— 必须输入主控口令才能进入。
+         输对主控口令 = 直接成为主控（云端夺权）。 -->
+    <block wx:if="{{!isOwner}}">
+      <view class="lock">
+        <view class="lock-card">
+          <view class="lock-ico">
+            <!-- ★ 2026-11-18：原来用 ico-note-white（白音符压淡红底 #FAE5DE = 1.21:1，
+                 几乎看不见）—— 而这是口令门唯一的主视觉。
+                 换成 ico-note-red：压 #FAE5DE = 4.14:1，达图形符号阈值 3:1。 -->
+            <view class="ico ico-note-red lock-ico-note"></view>
+          </view>
+          <text class="lock-title">工作人员入口</text>
+          <text class="lock-sub">输入主控口令进入管理端</text>
+
+          <input
+            class="input lock-input"
+            type="number"
+            placeholder="请输入 4 位口令"
+            placeholder-class="input-placeholder"
+            value="{{passcode}}"
+            bindinput="onPasscodeInput"
+            bindconfirm="onUnlock"
+            confirm-type="done"
+          />
+          <view class="lock-err" wx:if="{{authErr}}">{{authErr}}</view>
+          <button class="btn btn-primary btn-lg btn-block lock-btn" bindtap="onUnlock">解锁</button>
+          <!-- ★ 出口：微信原生导航栏左上角的返回箭头。
+               本页永远是被 navigateTo 推进来的（首页 / 我的排队页进入），
+               所以那个箭头一定在 —— 页面内再放一个「返回点歌」是重复出口。 -->
+        </view>
+      </view>
+
+      <!-- 被另一台设备夺权后的提示 -->
+      <view class="owner-warn" wx:if="{{ownerTaken}}">
+        <view class="owner-warn-head">
+          <text class="owner-warn-ico">!</text>
+          <text class="owner-warn-title">主控已由其他设备接管</text>
+        </view>
+        <text class="owner-warn-text">这台设备已退回只读。如需重新接管，重新输入主控口令即可。</text>
+      </view>
+    </block>
+
+    <!-- ============ 工作台（仅主控可见） ============ -->
+    <view class="board-body" wx:if="{{isOwner}}">
+    <!-- ============ 顶部状态条 ============
+         ★ 原来这里有两行：解锁条（身份 + 「退出主控」）+ 状态条（同步 + 「返回点歌」）。
+           两行都在说身份和去向，观感重复 —— 现在合成一行：
+             左边 = 我是主控（身份），右边 = 退出主控（唯一的页面内动作）。
+         ★ 不再放「返回点歌」：微信原生导航栏左上角就有返回箭头，
+           而本页永远是被 navigateTo 推进来的（首页 / 我的排队页进入），
+           那个箭头一定在 —— 页面内再放一个是重复出口。 -->
+    <view class="admin-bar">
+      <view class="admin-bar-left">
+        <view class="dot"></view>
+        <text class="admin-live">主控已解锁</text>
+      </view>
+      <view class="admin-bar-right">
+        <text class="admin-sync">更新于 {{lastSync}}</text>
+        <text class="admin-lock" bindtap="onLock">退出主控</text>
+      </view>
+    </view>
+
+
+
+
+
+    <!-- 排麦开关：所有人可见状态，仅主控机可操作按钮 -->
+    <view class="gate {{open ? 'gate-open' : 'gate-shut'}}">
+      <view class="gate-left">
+        <view class="gate-dot"></view>
+        <view class="gate-text">
+          <text class="gate-title">{{open ? '正在排麦中' : (started ? '排麦已结束' : '排麦还没开始')}}</text>
+          <text class="gate-tip" wx:if="{{open}}">观众可以提交点歌</text>
+          <!-- ★ 2026-11-18：原来写的是 '观众不能再提交，\n已排队的仍可继续唱'。
+               WXML 文本节点里 \n **不会**渲染成换行 —— 屏幕上会直接出现
+               反斜杠 + n 三个字符（\"\\n\"）。
+               → 改成两个 <text> 块，第二块用 display:block 自己换行；
+                 语义不变，断句位置不变。 -->
+          <block wx:elif="{{isOwner && started}}">
+            <text class="gate-tip">观众不能再提交，</text>
+            <text class="gate-tip gate-tip-break">已排队的仍可继续唱</text>
+          </block>
+          <text class="gate-tip" wx:elif="{{isOwner}}">点「开始排麦」后观众才能点歌</text>
+          <text class="gate-tip" wx:else>{{started ? '暂时无法点歌，等主控重新开放' : '等主控开始排麦'}}</text>
+        </view>
+      </view>
+
+      <view class="gate-ops" wx:if="{{isOwner}}">
+        <view
+          wx:if="{{open}}"
+          class="gate-btn gate-btn-shut {{busy ? 'gate-btn-off' : ''}}"
+          hover-class="{{busy ? 'none' : 'gate-btn-hover'}}"
+          bindtap="onCloseQueue"
+        >结束排麦</view>
+        <view
+          wx:else
+          class="gate-btn gate-btn-open {{busy ? 'gate-btn-off' : ''}}"
+          hover-class="{{busy ? 'none' : 'gate-btn-hover'}}"
+          bindtap="onOpenQueue"
+        >开始排麦</view>
+      </view>
+
+      <text class="gate-owner-tip" wx:if="{{!isOwner}}">由主控控制排麦</text>
+    </view>
+
+    <!-- ---------- 首屏同步中 ---------- -->
+    <!-- ★ 网络慢时如果直接显示「暂无人演唱」，
+         主控会以为现场没人点歌 → 做出错误判断。
+         → 同步完成前显示这个提示。 -->
+    <view class="board-loading" wx:if="{{loading}}">
+      <view class="board-loading-spinner"></view>
+      <text class="board-loading-text">正在同步麦序…</text>
+    </view>
+
+    <!-- ---------- 当前正在演唱 ---------- -->
+    <view class="stage" wx:if="{{current}}">
+      <view class="stage-head">
+        <text class="stage-label">当前正在演唱</text>
+        <view class="stage-head-right">
+          <view class="stage-time">
+            <text class="stage-timer">{{elapsed}}</text>
+          </view>
+        </view>
+      </view>
+
+      <text class="stage-song">{{current.song}}</text>
+      <text class="stage-artist">{{current.artist}}</text>
+
+      <view class="stage-meta">
+        <text class="stage-meta-k">演唱者</text>
+        <text class="stage-meta-v">{{current.nickname}}</text>
+      </view>
+
+      <view class="stage-msg" wx:if="{{current.message}}">
+        <text class="stage-msg-label">留言</text>
+        <text class="stage-msg-text">{{current.message}}</text>
+      </view>
+
+      <!-- ★ 操作按钮按 isOwner 门控：只有主控能看到。 -->
+      <view class="stage-ops" wx:if="{{isOwner}}">
+        <button class="btn btn-ghost stage-btn" disabled="{{busy}}" bindtap="onFinish">完成演唱</button>
+        <!-- ★ 2026-11-18：原来用 .btn-accent —— 该类已随「实心红胶囊=按钮长相」
+             的规范收敛删除（它和 .btn-primary 视觉重复，且 :active 用 opacity 表达状态，
+             违反项目「不用 opacity 表达状态」铁律）。
+             「下一首」是主控最常用的那个动作 → 用 .btn-primary（红底白字，
+             白压红 5.02:1 ✅），和观众端「提交点歌」同一套按钮语言。 -->
+        <button class="btn btn-primary stage-btn" disabled="{{busy || !waiting.length}}" bindtap="onNext">下一首</button>
+      </view>
+    </view>
+
+    <!-- ---------- 下一位 ----------
+         ★ 主控的决策信息有两个：「现在谁在唱」和「下一个是谁」。
+           原来只有前者有视觉表达，后者埋在下面的队列列表里，
+           队首和第 2、3、5 项长得一模一样（统一藏蓝方块），
+           主控叫号时得在一列相同方块里数「哪个是 1」。
+           → 单独提出来，和「当前正在演唱」形成「当前 vs 下一个」的成对语义。
+
+         ★ 2026-11-18 第四轮（用户改款）：跟观众端 .board-seq-next 统一成同一套语言 ——
+           红底白字圆角胶囊 + 英文大写 NEXT。改的两点：
+           1) 原来这里是「NEXT 红底白字胶囊 + 旁边一个『下一位』红字」，
+              一个标签说两遍；现在只留胶囊，英文大写与观众端完全一致；
+           2) 卡片边框由红描边改为中性描边 —— 红底胶囊已经是本卡唯一的红，
+              再套一圈红框会变成「红框 + 红块」，焦点被稀释。
+           3) 删掉旁边的序号数字：waiting[0] 恒为队列第一位，
+              这个数字在任何时刻都是 1，等于没有信息；
+              胶囊已经说清了「下一个是谁」。 -->
+    <view class="next-up" wx:if="{{current && waiting.length}}">
+      <view class="next-up-label">
+        <text class="next-up-tag">NEXT</text>
+      </view>
+      <view class="next-up-body">
+        <view class="next-up-info">
+          <text class="next-up-song">{{waiting[0].song}}</text>
+          <text class="next-up-nick">{{waiting[0].artist}} · {{waiting[0].nickname}}</text>
+        </view>
+      </view>
+      <!-- ★ 下一位的留言对主控可见：叫号前要知道调性备注。
+           谱子入口已整体搬到观众端点歌页 —— 主控是运营人员不是乐手，工作台用不上翻谱。 -->
+      <view class="next-up-extra" wx:if="{{waiting[0].message}}">
+        <text class="next-up-msg">「{{waiting[0].message}}」</text>
+      </view>
+    </view>
+
+    <!-- 空台：只在「台上真的没人」时显示。
+         ★ 原来这里是 wx:else，配对的是 NEXT 卡的 wx:if="{{current && waiting.length}}"，
+           于是「台上有人、队列已空」时也会被顺带带出来，显示成「暂无人演唱」——自相矛盾。 -->
+    <view class="stage stage-idle" wx:if="{{!current}}">
+      <text class="idle-title">暂无人演唱</text>
+      <text class="idle-sub" wx:if="{{waiting.length}}">队列里有 {{waiting.length}} 条，点「下一首」开始</text>
+      <text class="idle-sub" wx:else>等待第一位观众点歌…</text>
+
+      <!-- ★ 只有主控能叫号。空台时这个「下一首」是**叫第一首**的入口，
+           同样必须受 isOwner 门控，否则非主控也能开唱。 -->
+      <button
+        wx:if="{{isOwner}}"
+        class="btn btn-primary stage-btn stage-btn-full"
+        disabled="{{busy || !waiting.length}}"
+        bindtap="onNext"
+      >下一首</button>
+    </view>
+
+    <!-- ---------- 排队列表 ---------- -->
+    <view class="queue">
+      <view class="queue-head">
+        <!-- ★ 2026-11-18：与观众端「等待队列」统一叫法，避免同一个概念两种说法 -->
+        <text class="queue-title">等待队列</text>
+        <text class="queue-count" wx:if="{{waiting.length}}">{{waiting.length}} 条等待</text>
+        <text class="queue-count" wx:else>队列已空</text>
+        <view
+          wx:if="{{isOwner}}"
+          class="new-session {{busy ? 'new-session-off' : ''}}"
+          hover-class="new-session-hover"
+          bindtap="onStartNewSession"
+        >开始新的一场</view>
+      </view>
+
+      <view class="queue-hint">
+        <text wx:if="{{isOwner}}">点「排序」可调整位置 · 长按序号复制叫号 · 左滑取消</text>
+        <text wx:else>麦序实时更新 · 长按序号可复制叫号</text>
+      </view>
+
+      <!-- ★ 队列对所有人渲染 —— 观众和乐手都要能看到「现在排到谁了」。
+           左滑取消是主控权限，非主控用 disabled 关掉滑动即可。 -->
+      <swipe-row
+        wx:for="{{waiting}}"
+        wx:key="id"
+        action-text="取消"
+        disabled="{{!isOwner}}"
+        bind:actiontap="onCancel"
+        data-id="{{item.id}}"
+        data-song="{{item.song}}"
+      >
+        <view class="qi">
+          <view class="qi-seq" bindlongpress="onCall" data-seq="{{item.position}}" data-nickname="{{item.nickname}}" data-song="{{item.song}}">
+            <text class="qi-seq-num">{{item.position}}</text>
+          </view>
+
+          <view class="qi-main">
+            <!-- ★ 原来「等待 N 分钟」的 badge 和歌名挤在同一行：
+                 badge 约 180rpx 宽，加上右侧排序按钮约 100rpx、
+                 序号块约 96rpx，留给歌名的只剩 ~220rpx ——
+                 一个正常歌名（「光辉岁月」）都会被截断。
+                 → 歌名独占一行，等待时长降级为次要行。 -->
+            <view class="qi-line1">
+              <text class="qi-song">{{item.song}}</text>
+            </view>
+            <text class="qi-artist">{{item.artist}} · {{item.nickname}}</text>
+            <text class="qi-msg" wx:if="{{item.message && showMessages}}">「{{item.message}}」</text>
+            <view class="qi-meta">
+              <text class="qi-eta">约 {{item.etaMinutes}} 分钟</text>
+              <text class="qi-time">{{item.timeText}} 提交</text>
+            </view>
+          </view>
+
+          <view class="qi-ops">
+            <!-- 主控机：排序入口 -->
+            <view
+              wx:if="{{isOwner}}"
+              class="qi-order"
+              hover-class="qi-order-hover"
+              catchtap="onToggleOrder"
+              data-id="{{item.id}}"
+            >
+              <text class="qi-order-text">排序</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 排序面板：仅主控机可见 -->
+        <view class="order-panel" wx:if="{{orderId === item.id}}">
+          <text class="order-panel-title">调整《{{item.song}}》的位置</text>
+          <view class="order-grid">
+            <view class="order-btn {{item.position === 1 ? 'order-btn-off' : ''}}" catchtap="onMove" data-id="{{item.id}}" data-action="top">
+              <view class="ico {{item.position === 1 ? 'ico-arrow-top-gray' : 'ico-arrow-top'}} order-ico"></view><text class="order-txt">置顶</text>
+            </view>
+            <view class="order-btn {{item.position === 1 ? 'order-btn-off' : ''}}" catchtap="onMove" data-id="{{item.id}}" data-action="up">
+              <view class="ico {{item.position === 1 ? 'ico-arrow-up-gray' : 'ico-arrow-up'}} order-ico"></view><text class="order-txt">上移一位</text>
+            </view>
+            <view class="order-btn {{item.position === waiting.length ? 'order-btn-off' : ''}}" catchtap="onMove" data-id="{{item.id}}" data-action="down">
+              <view class="ico {{item.position === waiting.length ? 'ico-arrow-down-gray' : 'ico-arrow-down'}} order-ico"></view><text class="order-txt">下移一位</text>
+            </view>
+            <view class="order-btn {{item.position === waiting.length ? 'order-btn-off' : ''}}" catchtap="onMove" data-id="{{item.id}}" data-action="bottom">
+              <view class="ico {{item.position === waiting.length ? 'ico-arrow-bottom-gray' : 'ico-arrow-bottom'}} order-ico"></view><text class="order-txt">移到底</text>
+            </view>
+          </view>
+
+          <view class="order-jump">
+            <text class="order-jump-label">跳到第</text>
+            <input
+              class="order-jump-input"
+              type="number"
+              placeholder="位"
+              placeholder-class="input-placeholder"
+              value="{{jumpValue}}"
+              bindinput="onJumpInput"
+            />
+            <view class="order-jump-btn" catchtap="onMoveTo" data-id="{{item.id}}">移动</view>
+          </view>
+
+          <text class="order-panel-tip">当前第 {{item.position}} 位，共 {{waiting.length}} 位</text>
+        </view>
+      </swipe-row>
+
+      <view class="queue-empty" wx:if="{{!waiting.length}}">
+        <text class="queue-empty-text">还没有人排队</text>
+      </view>
+    </view>
+
+    <!-- ---------- 已完成 ---------- -->
+    <view class="done" wx:if="{{history.length}}">
+      <view class="done-head" bindtap="onToggleHistory">
+        <text class="done-title">已完成 {{history.length }}</text>
+        <text class="done-toggle">{{showHistory ? '收起' : '展开'}}</text>
+      </view>
+
+      <view class="done-list" wx:if="{{showHistory}}">
+        <view class="di" wx:for="{{history}}" wx:key="id">
+          <text class="di-idx">{{index + 1}}</text>
+          <view class="di-main">
+            <text class="di-song">{{item.song}}</text>
+            <text class="di-artist">{{item.artist}} · {{item.nickname}}</text>
+          </view>
+          <text class="di-status {{item.status === 'done' ? 'di-ok' : 'di-cancel'}}">{{item.status === 'done' ? '已演唱' : '已取消'}}</text>
+        </view>
+      </view>
+    </view>
+
+
+
+    </view>
+</view>

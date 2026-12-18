@@ -1,0 +1,38 @@
+.swipe {
+  position: relative;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  margin-bottom: var(--sp-2);
+  background: #fff;
+}
+
+.swipe-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.swipe-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* ★ 2026-11-18：原来完全没声明高度，靠父容器 top:0;bottom:0 隐式撑开，
+     内容一换行高度就变，触控区没有下限保证。
+     → 显式 min-height: 88rpx，与全站触控区下限一致。 */
+  min-height: 88rpx;
+  background: var(--danger);
+  color: #fff;
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  transition: background var(--dur-short) var(--ease-out);
+}
+.swipe-btn:active { background: var(--danger-ink); }
+
+.swipe-content {
+  position: relative;
+  background: #fff;
+}

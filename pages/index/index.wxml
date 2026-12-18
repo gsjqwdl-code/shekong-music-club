@@ -1,0 +1,240 @@
+<view class="page">
+
+  <!-- ============ 顶部：实时排队概览 ============ -->
+  <view class="hero">
+    <view class="hero-top">
+      <view class="hero-brand">
+        <text class="hero-name">{{band.name}}</text>
+        <text class="hero-sub">{{band.subtitle}}</text>
+      </view>
+      <view class="hero-my" bindtap="goMyQueue">
+        <text class="hero-my-num">我的</text>
+        <view class="ico ico-chev-right-w hero-my-arrow"></view>
+      </view>
+    </view>
+
+    <view class="hero-stat">
+      <view class="stat-cell">
+        <text class="stat-num">{{stats.ahead}}</text>
+        <text class="stat-label">全队等待</text>
+      </view>
+      <view class="stat-div"></view>
+      <view class="stat-cell">
+        <text class="stat-num">~{{stats.etaMinutes}}</text>
+        <text class="stat-label">分钟唱完</text>
+      </view>
+      <view class="stat-div"></view>
+      <view class="stat-cell stat-cell-play">
+        <text class="dot"></text>
+        <text class="stat-label" wx:if="{{stats.playing}}">正在演唱 {{stats.playing.song}}</text>
+        <text class="stat-label" wx:else>暂无人在唱</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ★ 全场麦序卡已移到点歌表单**下方**（见本文件末尾）——
+       点歌是观众唯一的主任务，表单必须在首屏；
+       麦序是辅助查询，放前面会把表单压出首屏，观众要点歌得先滚一屏。 -->
+
+  <!-- ============ 排麦已结束提示 ============ -->
+  <view class="closed-banner" wx:if="{{!open}}">
+    <!-- ★ 不用 emoji 当图标 ——
+         🎤 在不同系统上渲染成不同样式的彩色位图，
+         尺寸/基线/风格完全不可控，还跟深蓝 + 暗金的配色体系打架。
+         改成纯 CSS 画的图形（麦克风 + 斜杠），
+         跨设备 100% 一致，且能跟着 token 走。 -->
+    <view class="closed-banner-ico {{started ? 'cb-ico-off' : 'cb-ico-wait'}}">
+      <view class="ico cb-mic-ico {{started ? 'ico-mic-off-red' : 'ico-mic-off-gray'}}"></view>
+    </view>
+    <view class="closed-banner-text">
+      <text class="closed-banner-title">{{started ? '本场排麦已结束' : '排麦还没开始'}}</text>
+      <text class="closed-banner-tip" wx:if="{{started}}">乐队已经结束本场点歌，你已排队的歌曲不受影响</text>
+      <text class="closed-banner-tip" wx:else>乐队尚未开始点歌。需由工作人员在首页底部「工作人员入口」输入口令开启。</text>
+    </view>
+  </view>
+
+  <!-- ============ 诊断条：数据来源 + 云端状态 ============ -->
+  <!-- 排查用：多设备不同步时，先看这里判断是不是退回了本机模式 -->
+  <view class="diag" wx:if="{{showDiag}}" bindtap="onToggleDiag">
+    <text class="diag-dot {{cloudOk ? 'diag-ok' : 'diag-bad'}}"></text>
+    <text class="diag-text">{{cloudOk ? '云端已连接' : '未连接云端（数据存本机）'}} · {{driverName}}</text>
+  </view>
+  <view class="diag-detail" wx:if="{{showDiag && cloudErr}}">
+    <text class="diag-detail-text">{{cloudErr}}</text>
+  </view>
+
+  <!-- ============ 点歌表单 ============ -->
+  <view class="card">
+    <text class="card-title">{{open ? '填好这张单，你就上麦了' : (started ? '本场已停止点歌' : '排麦还没开始')}}</text>
+    <text class="card-sub">按提交顺序叫号，轮到会有人叫你</text>
+
+    <view class="field {{open ? '' : 'field-off'}}">
+      <text class="field-label">歌曲名称<text class="req">*</text></text>
+      <input
+        class="input"
+        placeholder="例：海阔天空"
+        placeholder-class="input-placeholder"
+        value="{{form.song}}"
+        data-field="song"
+        maxlength="{{limits.song}}"
+        disabled="{{!open}}"
+        bindinput="onInput"
+        bindblur="onBlur"
+      />
+      <view class="field-err" wx:if="{{errors.song}}">{{errors.song}}</view>
+    </view>
+
+    <view class="field {{open ? '' : 'field-off'}}">
+      <text class="field-label">原唱<text class="req">*</text></text>
+      <input
+        class="input"
+        placeholder="例：Beyond"
+        placeholder-class="input-placeholder"
+        value="{{form.artist}}"
+        data-field="artist"
+        maxlength="{{limits.artist}}"
+        disabled="{{!open}}"
+        bindinput="onInput"
+        bindblur="onBlur"
+      />
+      <view class="field-err" wx:if="{{errors.artist}}">{{errors.artist}}</view>
+    </view>
+
+    <view class="field {{open ? '' : 'field-off'}}">
+      <text class="field-label">谁来演唱<text class="req">*</text></text>
+      <input
+        class="input"
+        placeholder="你的称呼或者某位乐手"
+        placeholder-class="input-placeholder"
+        value="{{form.nickname}}"
+        data-field="nickname"
+        maxlength="{{limits.nickname}}"
+        disabled="{{!open}}"
+        bindinput="onInput"
+        bindblur="onBlur"
+      />
+      <view class="field-err" wx:if="{{errors.nickname}}">{{errors.nickname}}</view>
+    </view>
+
+    <view class="field {{open ? '' : 'field-off'}}">
+      <!-- ★ 只改文案口径（不提服务端过滤）：观众看到「仅管理员可见」，
+           现场就不会出现「我留的言怎么全场都看得见」的误解。
+           备注本身仍会写进云端队列，由主控在工作台查看。 -->
+      <text class="field-label">留言备注（仅管理员可见）</text>
+      <textarea
+        class="textarea"
+        placeholder="想说的话"
+        placeholder-class="textarea-placeholder"
+        value="{{form.message}}"
+        data-field="message"
+        maxlength="{{limits.message}}"
+        disabled="{{!open}}"
+        bindinput="onInput"
+      />
+      <view class="field-err" wx:if="{{errors.message}}">{{errors.message}}</view>
+    </view>
+
+    <view class="submit-wrap">
+      <button
+        class="btn btn-lg btn-block {{open ? 'btn-primary' : 'btn-disabled'}}"
+        disabled="{{submitting || !open}}"
+        loading="{{submitting}}"
+        bindtap="onSubmit"
+      >{{open ? (submitting ? '提交中…' : '提交点歌') : (started ? '排麦已结束' : '等待开始排麦')}}</button>
+      <text class="submit-tip" wx:if="{{open}}">提交后可在「我的」查看排队位置</text>
+      <text class="submit-tip" wx:else>你的排队状态仍可在「我的」查看</text>
+    </view>
+  </view>
+
+  <!-- ============ 全场麦序（公开只读） ============
+       ★ 放在点歌表单**下面**：表单是观众的首屏任务，麦序是辅助查询。
+       ★ 公开信息全在这一张卡里：正在演唱 + 全场队列（默认 4 条，可展开全部），
+         观众不必跳转管理端就能知道「现在谁在唱、还有几条、我是第几」。
+       ★ 谱子入口也搬到这里（原来只在工作台）：
+         主控是运营人员不是乐手，不需要翻谱；
+         而乐手/观众在这张卡里就能取到「正在演唱」和队列里任意一首的谱子链接。
+         不显示留言：观众要的是「到我没」，不是别人写的自由文本。 -->
+  <view class="card board-card" wx:if="{{board.length || current}}">
+    <!-- 卡头：标题 + 等待组数（徽章） -->
+    <view class="board-head">
+      <text class="card-title">全场麦序</text>
+      <text class="board-count">{{boardTotal}} 条等待</text>
+    </view>
+
+    <!-- 当前正在演唱：整张卡里唯一的深色块，视觉焦点 -->
+    <view class="board-now" wx:if="{{current}}">
+      <!-- ★ 2026-11-18 第六轮（用户手绘目标样式定案）：深色卡改成**一行三段**
+           —— 徽章 ｜ 歌名·歌手 ｜ 谱子，三块在同一条横排、各自垂直居中。
+             原结构是「头行(徽章 + 谱子) + 信息行(歌名·歌手)」两段式：
+             徽章飘在左上、谱子飘在右上，歌名·歌手掉到第二行，
+             三者不在同一条竖线上，读起来像两块内容而不是一条信息。
+           —— 原来那层「头行」包裹随之删除（不留死类）。 -->
+      <view class="board-now-badge">
+        <view class="board-now-dot"></view>
+        <text class="board-now-tag">正在演唱</text>
+      </view>
+      <!-- ★ 与下面的队列行同构：歌名 + 「歌手 · 昵称」一行读完。
+           深底上 meta 用 72% 白字，靠字号差和颜色差拉开层级。 -->
+      <!-- ★ 与下面的队列行同构：歌名 + 「歌手 · 昵称」两行读完。
+           深底上 meta 用 72% 白字，靠字号差和颜色差拉开层级。 -->
+      <view class="board-now-info">
+        <text class="board-now-song">{{current.song}}</text>
+        <text class="board-now-meta">{{current.meta}}</text>
+      </view>
+      <view class="board-score" catchtap="onOpenCurrentScore">
+        <view class="ico ico-note-white board-score-ico"></view>
+        <text class="board-score-text">谱子</text>
+      </view>
+    </view>
+
+    <!-- 等待队列：序号 + 歌名 + 演唱信息 + 谱子入口
+         ★ 2026-11-18 第四轮（用户改款）：队首标记改回「红底白字圆角胶囊」，
+           文案由中文「下一位」改为英文 NEXT，并删掉队首行的红左轨。改的四点：
+           1) 队首序号位显示标签 NEXT，不写数字（position 1 的人马上要上场，
+              最不需要的就是"我是 1 号"；排 2/3/4 的观众仍看得到数字）；
+           2) 标签改成红底白字胶囊：白字压 --accent #C7401F = 5.02:1（WCAG AA ✅），
+              且「胶囊形 + 红底 + 英文大写」是形状/颜色/文字三重通道 ——
+              灰度下（去掉颜色）也认得出这是个标记；
+           3) 队首行的 8rpx 红左轨整条去掉：胶囊已经是足够强的信号，
+              红轨与红块叠在一起只会互相削弱；所有行统一左移，歌名仍严格对齐；
+           4) 队列上方保留一行域标签「等待队列 · 按顺序上场」：
+              深色「正在演唱」块 = 现在，这一列 = 还没上场的人（不含台上那位）。
+              没有它，观众会把深块和队首行读成两个人（"有两个人在唱"）。 -->
+    <view class="board-queue" wx:if="{{board.length}}">
+      <!-- 域标签：这一段是「等待队列」—— 里面是**还没上场**的人，不含台上那位。
+           没有这一行，深色「正在演唱」块和下面这列会被读成两个人（"有两个人在唱"）；
+           加上「按顺序上场」，队首 = 下一个也就自明了。 -->
+      <text class="board-queue-title">等待队列 · 按顺序上场</text>
+
+      <view class="board-row" wx:for="{{board}}" wx:key="id">
+        <view class="board-seq-slot">
+          <!-- 队首不写数字，直接说人话：观众扫一眼就知道下一个上场的是谁，
+               不用自己数序号。红底白字胶囊 —— 与管理端 NEXT 卡同一套语言。 -->
+          <text class="board-seq-next" wx:if="{{item.position === 1}}">NEXT</text>
+          <text class="board-seq" wx:else>{{item.position}}</text>
+        </view>
+        <view class="board-info">
+          <text class="board-song">{{item.song}}</text>
+          <text class="board-meta">{{item.meta}}</text>
+        </view>
+        <view class="board-score" catchtap="onOpenScore" data-item="{{item}}">
+          <view class="ico ico-note-red board-score-ico"></view>
+          <text class="board-score-text">谱子</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="board-toggle" wx:if="{{boardTotal > 4}}" bindtap="onToggleBoard">
+      <text class="board-toggle-text">{{boardExpanded ? '收起' : '展开全部 ' + boardTotal + ' 条'}}</text>
+      <view class="ico ico-chev-down-gray board-toggle-ico {{boardExpanded ? 'is-up' : ''}}"></view>
+    </view>
+  </view>
+
+  <!-- ============ 底部：工作人员入口 ============
+       ★ 公开麦序已经全在首页了，这里只留工作台入口，
+         点进去要输主控口令才能操作。 -->
+  <view class="footer">
+    <text class="footer-link" bindtap="goAdmin">工作人员入口</text>
+  </view>
+
+</view>
