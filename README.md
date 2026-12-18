@@ -6,6 +6,7 @@
 - 后端：微信云开发（`cloudfunctions/queue` 云函数 + `queue` 集合单文档）
 - 不涉及登录注册、不涉及支付
 - 附带一个纯网页体验版（`demo.html` / `preview.html`），不装小程序也能先看效果
+- **在线体验**：<https://gsjqwdl-code.github.io/shekong-music-club/>（GitHub Pages，若打不开可下载后直接打开 `demo.html`）
 
 ---
 
