@@ -5,7 +5,7 @@
 - 技术栈：微信小程序原生开发，无第三方前端依赖
 - 后端：微信云开发（`cloudfunctions/queue` 云函数 + `queue` 集合单文档）
 - 不涉及登录注册、不涉及支付
-- 附带一个纯网页体验版（`demo.html` / `preview.html`），不装小程序也能先看效果
+- 附带纯网页版在线体验 `demo.html`（按 V3 小程序源码的界面与样式生成，观众端 + 工作人员端双机联动，数据存浏览器本地），不装小程序也能先看效果
 - **在线体验**：<https://gsjqwdl-code.github.io/shekong-music-club/>（GitHub Pages，若打不开可下载后直接打开 `demo.html`）
 
 ---
@@ -42,7 +42,7 @@
 3. AppID 选「测试号」即可（`project.config.json` 里是占位值 `touristappid`）
 4. 编译，默认进入观众端首页
 
-此时 `config/index.js` 中 `cloud.envId` 为空，数据走**本机 Storage**，可以在一台设备/模拟器上完整体验点歌、排队、工作台叫号流程，但多台手机之间**不联动**。想不装工具先看效果，直接双击打开根目录的 `demo.html`（可交互在线体验版）或 `preview.html`（界面预览）。
+此时 `config/index.js` 中 `cloud.envId` 为空，数据走**本机 Storage**，可以在一台设备/模拟器上完整体验点歌、排队、工作台叫号流程，但多台手机之间**不联动**。想不装工具先看效果，直接双击打开根目录的 `demo.html`：按 V3 最新界面生成，左边观众端、右边工作人员端，两边实时联动（演示用主控口令 `8888`、应急口令 `0000`，数据存浏览器本地）。`index.html` / `preview.html` 会自动跳到 `demo.html`。
 
 ---
 
@@ -124,8 +124,8 @@ cloud: {
 ├── utils/                         # api（数据驱动）、auth、store、format、bus、youpuyue
 ├── cloudfunctions/queue/          # 云函数：队列读写、口令校验、状态机
 ├── styles/                        # 图标样式
-├── demo.html                      # 网页可交互体验版（数据存浏览器 localStorage）
-├── preview.html                   # 网页界面预览
+├── demo.html                      # 网页可交互体验版（观众端 + 工作人员端联动，数据存浏览器 localStorage）
+├── index.html / preview.html      # 访问入口，自动跳转到 demo.html
 └── project.config.json            # 开发者工具项目配置（appid 为占位值）
 ```
 
