@@ -35,6 +35,39 @@ const auth = require('./auth');
 const KEY = config.storageKeys.queue;
 
 /**
+ * 「本机提交过的点歌 id 列表」的读取器
+ * ------------------------------------------------------------------
+ * ★ 「每人限点一首」在本地模式下的判定依据。
+ *
+ * 云端靠 OPENID（服务端注入、不可伪造）；本地模式没有 OPENID，
+ * 但有**本机存储的点歌 id 列表**（app.js 的 globalData.mineIds，
+ * 持久化在 config.storageKeys.mine）—— 效果等价：
+ * 「这个 id 是我点的」⇒「这首占的是我的名额」。
+ *
+ * ⚠️ 用注入而不是直接 require('./app')：
+ *   app.js → api.js → store.js 是一条已有的引用链，
+ *   store 再 require app 就是**循环依赖**（app 尚未初始化完就被用到）。
+ *   → 由 app.js 在启动时把自己的读取器塞进来（见 setMineReader）。
+ */
+let mineReader = null;
+
+/** 注册「本机点歌 id 列表」的读取器（由 app.js 调用） */
+function setMineReader(fn) {
+  mineReader = typeof fn === 'function' ? fn : null;
+}
+
+/** 读本机点歌 id 列表；拿不到就返回空数组（不拦任何人） */
+function readMineIds() {
+  if (!mineReader) return [];
+  try {
+    const list = mineReader();
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+/**
  * 「本机是否主控」的覆盖值
  * ⚠️ null = 不覆盖（走 auth.isOwner() 的真实判定）
  *   ���供测试显式声明身份，避免测试依赖 auth 的 Storage 副作用。
@@ -310,6 +343,31 @@ function startNewSession(keepDemo) {
 /* ------------------------------------------------------------------ */
 
 /**
+ * 查找「本机」本场已占用的那一个名额
+ * ------------------------------------------------------------------
+ * ★ 本地版「每人限点一首」的判定核心，规则与云端 findTakenSlot 完全一致：
+ *   占用 = current（正在唱）/ waiting（排队中）/ history（已唱完 done）
+ *   不占用 = canceled（已撤回 / 已取消）
+ *
+ * ⚠️ 老数据没有 openId 概念，本地靠 id 列表匹配：
+ *   只有「出现在本机点歌记录里」的条目才算本机的歌。
+ *   读不到记录（没注入 reader）→ 一律不拦，宁可放过也不误杀。
+ */
+function findTakenSlot(data) {
+  const ids = readMineIds();
+  if (!ids.length) return null;
+
+  const isMine = (it) => it && ids.indexOf(it.id) > -1 && it.status !== 'canceled';
+
+  if (isMine(data.current)) return data.current;
+  const inWaiting = (data.waiting || []).find(isMine);
+  if (inWaiting) return inWaiting;
+  const inHistory = (data.history || []).find(isMine);
+  if (inHistory) return inHistory;
+  return null;
+}
+
+/**
  * 提交点歌
  * 排麦已关闭时抛错（err.closed = true），
  * 与云端「业务拒绝」行为一致，页面只需一种处理方式。
@@ -324,6 +382,20 @@ function submit(payload) {
   if (data.open === false) {
     const err = new Error('排麦已结束，暂时不能点歌');
     err.closed = true;
+    throw err;
+  }
+
+  // ★★ 每人限点一首（与云端同一规则）★★
+  //   云端用 OPENID 判定，本地用「本机点歌 id 列表」判定 —— 效果等价。
+  //   ⚠️ 规则必须与云端**完全一致**，否则两种模式行为不同：
+  //     本地能连点、云端被拒 → 联调时以为是「偶发」，现场没法解释。
+  const taken = findTakenSlot(data);
+  if (taken) {
+    const err = new Error('每人只能点一首《' + (taken.song || '这首歌') + '》，你已经点过了');
+    err.business = true;
+    // ★ onePerPerson 标记：前端靠它给出「你已点过歌」的专门提示
+    err.onePerPerson = true;
+    err.mySong = taken.song || '';
     throw err;
   }
 
@@ -480,6 +552,12 @@ function decorate(data) {
     });
   });
 
+  // ★★ 「本机已占用的名额」★★
+  //   与云端 list 返回的 mine 字段同名同义 —— 页面不用区分数据来源。
+  //   ⚠️ findTakenSlot 查的是**完整的** data.history（不是下面的 slice(0,30)），
+  //     否则「已唱完的那首」排在第 31 条之后时会被漏判 → 观众能绕过限制。
+  const taken = findTakenSlot(data);
+
   return {
     /** 排麦开关：false = 已结束，观众不能点歌 */
     open: data.open !== false,
@@ -491,6 +569,16 @@ function decorate(data) {
     waiting,
     history: data.history.slice(0, 30),
     total: data.seq,
+    /**
+     * 本机本场已点的那首歌（没有则不返回这个字段）
+     * ⚠️ 只含**本机自己的**歌，不会泄露别人的点歌。
+     */
+    mine: taken ? {
+      id: taken.id,
+      song: taken.song || '',
+      artist: taken.artist || '',
+      status: taken.status || 'waiting'
+    } : undefined,
     serverTime: Date.now()
   };
 }
@@ -500,5 +588,7 @@ module.exports = {
   openQueue, closeQueue, isOpen,
   startNewSession, seed,
   // 权限相关（供测试显式声明身份）
-  setOwnerOverride, isOwnerOverridden
+  setOwnerOverride, isOwnerOverridden,
+  // 「每人限点一首」：由 app.js 注入本机点歌 id 列表的读取器
+  setMineReader
 };

@@ -247,6 +247,31 @@ const FIELD_LIMITS = {
 const DUP_WINDOW_MS = 30 * 1000;
 
 /**
+ * 每人限点一首歌
+ * ------------------------------------------------------------------
+ * ★ 规则：同一个 OPENID 在**本场**只能占一首歌的名额。
+ *
+ * ⚠️ 为什么必须服务端判定（而不是前端按钮置灰）：
+ *   前端置灰只是体验优化，绕过前端直接调云函数照样能提交。
+ *   「一人一首」是这个活动最核心的公平性规则 —— 如果能被绕过，
+ *   现场就会变成「谁手速快谁连点五首」，规则形同虚设。
+ *   → 权威判定在云端，前端只负责把结果讲清楚。
+ *
+ * ★ 什么算「已经占用了名额」：
+ *   waiting（排队中）/ playing（正在唱）—— 歌还在流程里，占着名额；
+ *   done（已唱完）—— 也算占用。唱完了这一首就不再给第二首，
+ *     否则「一人一首」就变成了「一人一首 / 每轮一首」，可以无限刷。
+ *   canceled（已撤回 / 已取消）—— **不算占用**。
+ *     撤回是观众主动放弃，把名额还回去是合理的；
+ *     而且撤回后如果不能再点，就会变成「撤回反而亏了」的坑。
+ *
+ * ★ 「本场」的边界 = 本场 history + 当前 current + waiting。
+ *   主控点「开始新的一场」会清空 history/current/waiting，
+ *   名额自然随之重置 —— 不需要额外的清理逻辑。
+ */
+const ONE_SONG_PER_PERSON = true;
+
+/**
  * 云端历史记录保留上限（条）
  * ★ 历史数据治理：单场活动 done/canceled 会持续累积（观众撤回、主控取消、
  *   唱完归档都会 unshift 进 history）。不限制的话文档会无限膨胀，
@@ -268,6 +293,54 @@ function stripInternal(item) {
   const out = Object.assign({}, item);
   delete out.openId;
   return out;
+}
+
+/**
+ * 查找某人本场已占用的那一个名额
+ * ------------------------------------------------------------------
+ * ★ 「每人限点一首」的判定核心。
+ *
+ * ⚠️ 必须同时看三处，漏一处就会出现「绕过限制」：
+ *   current  —— 正在唱的那首（可能是这个人点的）
+ *   waiting  —— 排队中的
+ *   history  —— **已经唱完的**（done）
+ *     只看 waiting/current 的话，用户等自己的歌唱完了、
+ *     归档进 history，就能立刻再点一首 —— 「一人一首」直接失效。
+ *
+ * ⚠️ canceled（已撤回 / 已取消）不算占用：
+ *   撤回是观众主动放弃，把名额还回去是合理的；
+ *   否则「撤回」会变成一个不可逆的坑 —— 撤回了反而再也点不了。
+ *
+ * ⚠️ 老数据没有 openId（改版前点的歌）→ 认不出归属，
+ *   一律不占用名额（宁可放过，也不能错杀无辜的观众）。
+ *
+ * @param {Object} doc    队列文档
+ * @param {String} caller 调用者 OPENID
+ * @returns {Object|null} 占用的那条记录；没有则 null
+ */
+function findTakenSlot(doc, caller) {
+  if (!caller) return null;
+
+  const scan = (list) => (Array.isArray(list) ? list : []).some((it) => {
+    if (!it || !it.openId) return false;
+    if (it.openId !== caller) return false;
+    // canceled 不占用名额（撤回 / 主控取消都算「这条作废了」）
+    return it.status !== 'canceled';
+  });
+
+  if (doc.current && doc.current.openId === caller
+      && doc.current.status !== 'canceled') {
+    return doc.current;
+  }
+  if (scan(doc.waiting)) {
+    const hit = doc.waiting.find((it) => it && it.openId === caller && it.status !== 'canceled');
+    return hit || null;
+  }
+  if (scan(doc.history)) {
+    const hit = doc.history.find((it) => it && it.openId === caller && it.status !== 'canceled');
+    return hit || null;
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -613,6 +686,24 @@ const actions = {
     const caller = String(rawPayload && rawPayload._callerOpenId || '').trim();
     if (caller) item.openId = caller;
 
+    // ★★ 每人限点一首（权威拦截）★★
+    //   同一个 OPENID 在本场已经有占名额的歌 → 拒绝。
+    //   ⚠️ 放在去重检查**之前**：去重只拦「30 秒内同一首歌」，
+    //     「一人一首」拦的是「本场任何一首歌」—— 后者范围更大，先判它。
+    if (ONE_SONG_PER_PERSON && caller) {
+      const taken = findTakenSlot(doc, caller);
+      if (taken) {
+        const err = new Error('每人只能点一首《' + (taken.song || '这首歌') + '》，你已经点过了');
+        err.business = true;
+        // ★ onePerPerson 标记：前端靠它给出「你已点过歌」的专门提示，
+        //   而不是含糊的「提交失败，请重试」。
+        err.onePerPerson = true;
+        // ★ 把用户已点的歌名带回去，前端可以显示「你点的是《xxx》」
+        err.mySong = taken.song || '';
+        throw err;
+      }
+    }
+
     // ★ 重复提交保护：同一人在窗口内重复提交相同歌曲 → 拒绝
     //   ⚠️ 只拦「同一人 + 相同歌曲 + 仍在等待」，不拦不同人的同名歌。
     //   只比较歌名（不比较歌手/留言）—— 手滑连点一定是同一首歌名。
@@ -647,8 +738,30 @@ const actions = {
   },
 
   /** 队列全量 */
-  async list(doc) {
-    return decorate(doc);
+  async list(doc, payload = {}) {
+    const data = decorate(doc);
+
+    // ★ 告诉调用者「你本场是否已经占了名额」。
+    //   有了这个字段，观众端一进来就能把表单置灰 + 显示「你点的是《xxx》」，
+    //   而不是等提交被拒了才知道 —— 现场观众填完表才被拦，体验很差。
+    //
+    // ⚠️ 隐私安全：这里只返回**调用者自己**的点歌，
+    //   靠的是服务端注入的 _callerOpenId（客户端伪造不了），
+    //   不存在「拿到别人的歌」的可能。
+    const caller = String(payload._callerOpenId || '').trim();
+    if (caller) {
+      const taken = findTakenSlot(doc, caller);
+      if (taken) {
+        data.mine = {
+          id: taken.id,
+          song: taken.song || '',
+          artist: taken.artist || '',
+          status: taken.status || 'waiting'
+        };
+      }
+    }
+
+    return data;
   },
 
   /** 下一首：当前归档，队首转为正在演唱 */
@@ -1127,6 +1240,18 @@ exports.main = async (event, context) => {
       // ★ dedupe：重复提交同一首歌被拦截（防手滑连点）
       if (err.dedupe) {
         return { ok: false, business: true, dedupe: true, message: err.message || '请勿重复提交同一首歌' };
+      }
+      // ★ onePerPerson：每人限点一首被拦截
+      //   前端靠它显示「你已点过《xxx》」并把表单置灰，
+      //   而不是含糊的「提交失败，请重试」。
+      if (err.onePerPerson) {
+        return {
+          ok: false,
+          business: true,
+          onePerPerson: true,
+          mySong: err.mySong || '',
+          message: err.message || '每人只能点一首，你已经点过了'
+        };
       }
       return { ok: false, business: true, message: err.message || '操作被拒绝' };
     }

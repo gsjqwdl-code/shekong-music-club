@@ -48,8 +48,16 @@
     </view>
     <view class="closed-banner-text">
       <text class="closed-banner-title">{{started ? '本场排麦已结束' : '排麦还没开始'}}</text>
+      <!-- ★ 2026-12-22 删掉了「还没开始」时的整行提示：
+           原来写「乐队尚未开始点歌。需由工作人员在首页底部「工作人员入口」输入口令开启。」
+           —— 冗余且有误导：
+             ① 「尚未开始点歌」跟上面的标题「排麦还没开始」是同一件事说两遍；
+             ② 「工作人员入口」在页脚，观众低头就能看见，指路没必要；
+             ③ 观众端不该给工作人员的内部操作指引（输口令开排麦），
+                那是主控的动作，观众知道了也做不了。
+           → 只在「已结束」时保留提示（那行是有用的信息：
+             告诉观众「你已排队的歌不受影响」，避免以为白点了）。 -->
       <text class="closed-banner-tip" wx:if="{{started}}">乐队已经结束本场点歌，你已排队的歌曲不受影响</text>
-      <text class="closed-banner-tip" wx:else>乐队尚未开始点歌。需由工作人员在首页底部「工作人员入口」输入口令开启。</text>
     </view>
   </view>
 
@@ -64,11 +72,21 @@
   </view>
 
   <!-- ============ 点歌表单 ============ -->
+  <!-- ★ 「每人限点一首」：已经点过的观众，表单整体置灰，
+       标题换成「你已经点过歌了」，并显示点的是哪一首。
+       ⚠️ 权威判定在云端，这里只是把已知状态呈现出来（少一次白填表单）。 -->
   <view class="card">
-    <text class="card-title">{{open ? '填好这张单，你就上麦了' : (started ? '本场已停止点歌' : '排麦还没开始')}}</text>
-    <text class="card-sub">按提交顺序叫号，轮到会有人叫你</text>
+    <text class="card-title">{{mine ? '你已经点过歌了' : (open ? '填好这张单，你就上麦了' : (started ? '本场已停止点歌' : '排麦还没开始'))}}</text>
+    <text class="card-sub">{{mine ? '本场每人限点一首，可在「我的」查看排队进度' : '按提交顺序叫号，轮到会有人叫你'}}</text>
 
-    <view class="field {{open ? '' : 'field-off'}}">
+    <!-- 已点歌时：把点的那首显示出来，而不是留一个空表单 -->
+    <view class="mine-card" wx:if="{{mine}}">
+      <text class="mine-song">{{mine.song}}</text>
+      <text class="mine-meta">{{mine.artist}}</text>
+      <text class="mine-status">{{mine.status === 'playing' ? '正在演唱' : (mine.status === 'done' ? '已唱完' : '排队中')}}</text>
+    </view>
+
+    <view class="field {{open && !mine ? '' : 'field-off'}}">
       <text class="field-label">歌曲名称<text class="req">*</text></text>
       <input
         class="input"
@@ -77,14 +95,14 @@
         value="{{form.song}}"
         data-field="song"
         maxlength="{{limits.song}}"
-        disabled="{{!open}}"
+        disabled="{{!open || mine}}"
         bindinput="onInput"
         bindblur="onBlur"
       />
       <view class="field-err" wx:if="{{errors.song}}">{{errors.song}}</view>
     </view>
 
-    <view class="field {{open ? '' : 'field-off'}}">
+    <view class="field {{open && !mine ? '' : 'field-off'}}">
       <text class="field-label">原唱<text class="req">*</text></text>
       <input
         class="input"
@@ -93,14 +111,14 @@
         value="{{form.artist}}"
         data-field="artist"
         maxlength="{{limits.artist}}"
-        disabled="{{!open}}"
+        disabled="{{!open || mine}}"
         bindinput="onInput"
         bindblur="onBlur"
       />
       <view class="field-err" wx:if="{{errors.artist}}">{{errors.artist}}</view>
     </view>
 
-    <view class="field {{open ? '' : 'field-off'}}">
+    <view class="field {{open && !mine ? '' : 'field-off'}}">
       <text class="field-label">谁来演唱<text class="req">*</text></text>
       <input
         class="input"
@@ -109,14 +127,14 @@
         value="{{form.nickname}}"
         data-field="nickname"
         maxlength="{{limits.nickname}}"
-        disabled="{{!open}}"
+        disabled="{{!open || mine}}"
         bindinput="onInput"
         bindblur="onBlur"
       />
       <view class="field-err" wx:if="{{errors.nickname}}">{{errors.nickname}}</view>
     </view>
 
-    <view class="field {{open ? '' : 'field-off'}}">
+    <view class="field {{open && !mine ? '' : 'field-off'}}">
       <!-- ★ 只改文案口径（不提服务端过滤）：观众看到「仅管理员可见」，
            现场就不会出现「我留的言怎么全场都看得见」的误解。
            备注本身仍会写进云端队列，由主控在工作台查看。 -->
@@ -128,7 +146,7 @@
         value="{{form.message}}"
         data-field="message"
         maxlength="{{limits.message}}"
-        disabled="{{!open}}"
+        disabled="{{!open || mine}}"
         bindinput="onInput"
       />
       <view class="field-err" wx:if="{{errors.message}}">{{errors.message}}</view>
@@ -136,12 +154,13 @@
 
     <view class="submit-wrap">
       <button
-        class="btn btn-lg btn-block {{open ? 'btn-primary' : 'btn-disabled'}}"
-        disabled="{{submitting || !open}}"
+        class="btn btn-lg btn-block {{open && !mine ? 'btn-primary' : 'btn-disabled'}}"
+        disabled="{{submitting || !open || mine}}"
         loading="{{submitting}}"
         bindtap="onSubmit"
-      >{{open ? (submitting ? '提交中…' : '提交点歌') : (started ? '排麦已结束' : '等待开始排麦')}}</button>
-      <text class="submit-tip" wx:if="{{open}}">提交后可在「我的」查看排队位置</text>
+      >{{mine ? '你已点过歌' : (open ? (submitting ? '提交中…' : '提交点歌') : (started ? '排麦已结束' : '等待开始排麦'))}}</button>
+      <text class="submit-tip" wx:if="{{mine}}">如需换歌，请在「我的」里撤回后再点</text>
+      <text class="submit-tip" wx:elif="{{open}}">提交后可在「我的」查看排队位置</text>
       <text class="submit-tip" wx:else>你的排队状态仍可在「我的」查看</text>
     </view>
   </view>

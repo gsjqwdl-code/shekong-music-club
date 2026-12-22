@@ -41,6 +41,12 @@ Page({
     boardExpanded: false,
     boardTotal: 0,
     current: null,
+    /**
+     * ★ 本机本场已点的那首歌（来自 list 的 mine 字段）
+     * 非空 = 已经点过了 → 表单置灰、按钮变「你已点过歌」。
+     * ⚠️ 云端与本地模式都返回这个字段，页面不用区分数据来源。
+     */
+    mine: null,
     /** 排麦是否开放：默认关闭，等主控机开始排麦 */
     open: false,
     /** 本场是否曾经开始过：false = 还没开始（区别于「已开始过又结束」） */
@@ -97,7 +103,16 @@ Page({
   /* ---------------------------------------------------------------- */
 
   applyStats() {
-    api.list().then((data) => {
+    api.list().then((raw) => {
+      // ⚠️ 云端与本地返回的形状不同：
+      //   云端 → 扁平 { ok, open, current, waiting, ... }
+      //   本地 → utils/store.js 的 decorate() 也是扁平的，
+      //          但 admin.js 那边遇到过嵌套形状（{ ok, data: {...} }），
+      //          这里同样兜住两种形状，避免某天再翻一次这个坑。
+      const data = (raw && raw.data && typeof raw.data === 'object' && Array.isArray(raw.data.waiting))
+        ? raw.data
+        : raw;
+
       const total = data.waiting.length;
       // ★ 全量条目一次算好存住 —— 「展开全部」只是换渲染数组，不发任何请求
       // ★ 必须带 artist：谱子链接靠「歌名 + 歌手」才能精确命中，
@@ -135,6 +150,16 @@ Page({
           artist: data.current.artist,
           nickname: data.current.nickname,
           meta: metaText(data.current.artist, data.current.nickname)
+        } : null,
+        // ★ 本机已点的那首歌（没有就是 null）
+        //   ⚠️ 云端 list 只在调用者已占名额时才带 mine 字段；
+        //     本地 decorate 同理（taken 为 null 时字段值为 undefined）。
+        mine: data.mine ? {
+          id: data.mine.id,
+          song: data.mine.song || '',
+          artist: data.mine.artist || '',
+          // status: waiting 排队中 / playing 正在唱 / done 已唱完
+          status: data.mine.status || 'waiting'
         } : null
       });
       // 连上了 → 清掉错误提示
@@ -213,6 +238,14 @@ Page({
       return;
     }
 
+    // ★ 每人限点一首 —— 本机已经点过了，直接拦在提交之前。
+    //   ⚠️ 这一层只是「体验优化」，权威判定在云端（utils/api.js → 云函数）。
+    //     前端拦下来，观众不用白填一遍表、才被告知「你已经点过了」。
+    if (this.data.mine) {
+      this.onAlreadySubmitted();
+      return;
+    }
+
     if (!this.validate()) {
       wx.showToast({ title: '请完善必填项', icon: 'none' });
       return;
@@ -249,7 +282,32 @@ Page({
         });
         return;
       }
+      // ★ 每人限点一首被云端拦截
+      //   ⚠️ 走到这里说明本机的 mine 状态与云端不一致
+      //     （比如刚清过缓存、或换了设备）—— 立刻刷新一次把状态拉回来。
+      if (err && err.onePerPerson) {
+        this.applyStats();
+        this.onAlreadySubmitted(err.mySong);
+        return;
+      }
       wx.showToast({ title: '提交失败，请重试', icon: 'none' });
+    });
+  },
+
+  /**
+   * 「每人限点一首」的统一提示
+   * ------------------------------------------------------------------
+   * @param {String} song 观众已经点的那首歌（可空）
+   */
+  onAlreadySubmitted(song) {
+    const name = String(song || (this.data.mine && this.data.mine.song) || '').trim();
+    wx.showModal({
+      title: '你已经点过歌了',
+      content: (name ? '《' + name + '》' : '你点的歌')
+        + '已经在排队。\n\n本场每人限点一首，请在「我的」里查看排队进度。',
+      showCancel: false,
+      confirmText: '知道了',
+      confirmColor: '#1E1E21'
     });
   },
 

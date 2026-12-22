@@ -1,6 +1,7 @@
 const config = require('./config/index');
 const api = require('./utils/api');
 const auth = require('./utils/auth');
+const store = require('./utils/store');
 
 App({
   globalData: {
@@ -13,6 +14,13 @@ App({
   onLaunch() {
     this.restoreLocal();
     this.initCloud();
+
+    // ★ 把「本机点歌 id 列表」的读取器交给 store。
+    //   本地模式下的「每人限点一首」靠它判定（云端靠 OPENID）。
+    //   ⚠️ 必须用注入而不是让 store 反向 require app ——
+    //     app → api → store 已经是一条引用链，
+    //     store 再 require app 就成了循环依赖。
+    store.setMineReader(() => this.globalData.mineIds);
   },
 
   /**

@@ -57,7 +57,10 @@
       <text class="empty-title" wx:elif="{{played}}">你点过的歌已经结束了</text>
       <text class="empty-title" wx:else>你还没有点歌</text>
       <text class="empty-sub" wx:if="{{gone}}">可能已被取消，或乐队开始了新的一场</text>
-      <text class="empty-sub" wx:elif="{{played}}">想再唱一首，可以回首页再点</text>
+      <!-- ★ 2026-12-22 每人限点一首：原来写「想再唱一首，可以回首页再点」——
+           但本场每人只能点一首，这句话指向一个必然被拒的操作。
+           改成说明限制本身（撤回后可以再点），口径与首页一致。 -->
+      <text class="empty-sub" wx:elif="{{played}}">本场每人限点一首，撤回后可以再点</text>
       <!-- ★ 2026-11-18：按钮改成「回到首页」后，这句的旧文案
            「或直接点下方按钮提交」是**假承诺** ——
            按钮只是跳回首页的表单页，从来不提交任何东西。

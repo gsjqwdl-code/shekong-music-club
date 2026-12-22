@@ -97,6 +97,44 @@
   margin: 0 var(--sp-3);
 }
 
+/* ---------------- 「已点过歌」卡片 ----------------
+   ★ 每人限点一首：观众点过后，表单置灰，同时把点的那首**显示出来**。
+     只留一个灰表单的话，观众会以为歌丢了 —— 让他看见歌名才安心。
+   ★ 用浅色块而不是深色：深色（--navy）是「正在演唱」的专属视觉，
+     这里抢深色会让观众以为自己的歌已经在台上了。 */
+.mine-card {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  background: var(--fill);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.mine-song {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+}
+/* 歌手：次级信息，压 --fill 5.03:1，达 AA */
+.mine-meta {
+  font-size: var(--fs-sm);
+  color: var(--slate);
+  line-height: 1.3;
+}
+/* 状态：右对齐的胶囊，说明这首歌现在到哪一步了 */
+.mine-status {
+  margin-left: auto;
+  font-size: var(--fs-sm);
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-radius: var(--r-full);
+  padding: 4rpx 18rpx;
+  line-height: 1.6;
+}
+
 /* 提交区 */
 .submit-wrap { margin-top: var(--sp-5); }
 /* ★ 这是「提交后去哪看」的操作指引，不是装饰性文字。

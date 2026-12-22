@@ -1,7 +1,7 @@
 {
   "name": "queue",
   "version": "1.0.0",
-  "description": "宁波社恐公益开放麦 · 点歌队列云函数",
+  "description": "一人一首成名曲 · 点歌队列云函数",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

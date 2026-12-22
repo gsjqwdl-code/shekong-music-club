@@ -164,6 +164,10 @@ function callFunction(action, payload) {
           if (r.stale) err.stale = true;
           // ★ dedupe 透传：重复提交同一首歌被云端拦截
           if (r.dedupe) err.dedupe = true;
+          // ★ onePerPerson 透传：「每人限点一首」被云端拦截
+          //   前端靠它显示「你已点过《xxx》」并把表单置灰。
+          if (r.onePerPerson) err.onePerPerson = true;
+          if (r.mySong) err.mySong = r.mySong;
           err.result = r;
           return reject(err);
         }

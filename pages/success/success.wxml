@@ -74,8 +74,10 @@
   <view class="ops">
     <button class="btn btn-primary btn-lg btn-block" bindtap="goMyQueue">查看我的队列</button>
     <view class="ops-sub">
-      <text class="ops-link" bindtap="goIndex">再点一首</text>
-      <text class="ops-sep">·</text>
+      <!-- ★ 「再点一首」删掉了（2026-12-22 每人限点一首）：
+           点了这一首就占满了本场名额，回首页再点会被云端拒绝 ——
+           留一个必然失败的入口是假承诺，不如不显示。
+           「复制谱子链接」保留（练歌用，与点歌名额无关）。 -->
       <text class="ops-link" bindtap="copyScore">复制谱子链接</text>
     </view>
   </view>

@@ -167,6 +167,6 @@ Page({
   },
 
   shareAppMessage() {
-    return { title: '我的排队状态 · 宁波社恐公益开放麦', path: '/pages/my-queue/my-queue' };
+    return { title: '我的排队状态 · 一人一首成名曲', path: '/pages/my-queue/my-queue' };
   }
 });

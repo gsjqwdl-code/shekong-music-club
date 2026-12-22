@@ -7,7 +7,7 @@
 /** 乐队 / 活动信息 */
 module.exports = {
   band: {
-    name: '宁波社恐公益开放麦',
+    name: '一人一首成名曲',
     subtitle: '扫码点歌 · 排队上台 · 一起唱',
     /** 单曲平均时长（分钟），用于给观众估算等待时间 */
     avgSongMinutes: 4
